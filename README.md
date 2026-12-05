@@ -1,8 +1,6 @@
 # The Grand Pour ☕︎
 
-![Gameplay Preview](./assets/gameplay.gif)
-
-A browser-based coffee shop simulation game demonstrating interactive UI design, real-time state management, and user-driven workflows.
+A cosy coffee-shop tycoon set on Rue des Tilleuls, Paris. Brew at the machines on the counter, fill the cup, ring the bell, and keep your regulars happy.
 
 Live Demo: https://grand-pour.vercel.app/
 
@@ -12,83 +10,66 @@ Repository: https://github.com/rawattanush/GRAND-POUR
 
 ## Overview
 
-The Grand Pour is a simulation game where the user operates a virtual coffee shop. The gameplay involves preparing beverages, serving customers, managing inventory, and progressing through a day-based system.
+You take over a little Paris café from a retired roaster. Customers queue at the counter and say what they want; you grind and pull shots, steam milk, add syrups and ice, then serve before their patience runs out. Each day ends with a closing receipt, and the money goes into restocking, new machines and a better shop.
 
-The project was initially developed using a rapid prototyping approach and later refactored into separate files to improve structure and maintainability.
+The game started as a quick single-file prototype and has since been rebuilt with painted art, a proper day loop and a cleaner code layout.
 
 ---
 
 ## Key Features
 
-* Interactive brewing system with drag-and-drop mechanics
-* Multi-step beverage preparation (espresso, latte, cappuccino, etc.)
-* Dynamic customer system with varying patience and behavior
-* Inventory and resource management
-* Equipment unlocking and progression system
-* Reputation-based progression
-* Real-time UI updates using DOM manipulation
-* Audio integration using Tone.js for ambient and interaction feedback
-* Persistent game state using browser localStorage
+* Storefront title screen: the door sign flips to OPEN and the camera pushes in through the door
+* A counter of eight machines (grinder, espresso, kettle, steamer, frother, syrup pumps, drip brewer, ice maker), bought and levelled up over time
+* Seven customer types with their own dialogue, patience and spending
+* Your prices, your call: a little over fair and customers grumble and pay, too much and they walk out (they also notice a hike made while they wait)
+* A daily goal on the chalkboard, with a cash bonus
+* Closing-day receipt with sales, tips, stock used, rent and highlights
+* Shop cabinet for inventory, upgrades, menu prices, customers and stats, plus a recipe book
+* Optional recipe hints, music and sound effects, and saving in the browser (localStorage)
+* Plays on desktop and on phones held sideways
+
+---
+
+## Controls
+
+| Key   | Action           |
+|-------|------------------|
+| Space | Serve            |
+| X     | Toss the cup     |
+| P     | Pause            |
+| M     | Cycle sound      |
+| F     | Fullscreen       |
+
+On touch screens everything is tap to play.
 
 ---
 
 ## Tech Stack
 
-* HTML
-* CSS
-* JavaScript (Vanilla)
-* Tone.js (audio)
-* Font Awesome (icons)
-* Vercel (deployment)
+* HTML, CSS and vanilla JavaScript, no build step
+* Painted art assets (see `ASSETS.md`)
+* Web Audio for music and sound effects
+
+---
+
+## Run Locally
+
+```
+python -m http.server 8765
+```
+
+Then open http://localhost:8765.
 
 ---
 
 ## Project Structure
 
 ```
-GRAND-POUR/
-│── index.html
-│── styles.css
-│── script.js
-│── assets/
-│   └── gameplay.gif
+index.html        page and layout
+css/style.css     all styling and animation
+js/data.js        drinks, ingredients, machines, customers, dialogue
+js/assets.js      art and audio manifest
+js/audio.js       music and sound
+js/game.js        game loop, customers, shop, day cycle
+assets/           backgrounds, characters, machines, UI, audio
 ```
-
-The project was originally implemented as a single-file application and later modularized into separate files for improved organization.
-
----
-
-## Architecture Overview
-
-The application follows a centralized, state-driven design:
-
-* A core game object manages application state (money, inventory, customers, progression)
-* Game logic handles brewing, crafting, and progression systems
-* UI updates are performed through direct DOM manipulation and event-driven interactions
-
-This approach enables real-time updates while maintaining consistency between state and interface.
-
----
-
-## Persistence
-
-Game progress is stored using browser localStorage and is automatically restored on reload.
-No backend or external database is required.
-
----
-
-## Core Concepts Demonstrated
-
-* State management in vanilla JavaScript
-* Event-driven programming
-* Complex DOM manipulation and UI synchronization
-* Asynchronous behavior and timers
-* Client-side persistence
-
----
-
-## Notes
-
-The project was developed using a rapid prototyping approach and later refactored for better structure. Some components can be further modularized to improve scalability and maintainability.
-
----
