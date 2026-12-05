@@ -1,190 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Grand Pour: A Coffee Tycoon Game</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2e1c10">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="The Grand Pour: run a cosy Paris café. Brew, serve, set your prices and grow your little shop.">
+  <title>The Grand Pour — Coffee Tycoon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Josefin+Sans:wght@500;600;700&family=Kalam:wght@400;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <div class="game-container">
-        <!-- HEADER -->
-        <header>
-            <h1><i class="fas fa-mug-hot" style="margin-right: 10px;"></i> The Grand Pour</h1>
-            <div class="header-controls">
-                <div class="stats-bar">
-                    <div class="stat"><div class="stat-value" id="money">$100</div><div class="stat-label">Money</div></div>
-                    <div class="stat"><div class="stat-value" id="reputation">★☆☆☆☆</div><div class="stat-label">Reputation</div></div>
-                    <div class="stat"><div class="stat-value" id="day">Day 1</div><div class="stat-label">Day</div></div>
-                    <div class="stat"><div class="stat-value" id="customers">0/8</div><div class="stat-label">Served</div></div>
-                </div>
-                <button id="guideButton" class="header-btn"><i class="fas fa-book-open"></i></button>
-                <button id="customerGuideButton" class="header-btn"><i class="fas fa-users"></i></button>
-                <button id="ambientToggle" class="header-btn"><i class="fas fa-wind"></i></button>
-                <button id="musicToggle" class="header-btn"><i class="fas fa-music"></i></button>
-                <button id="soundToggle" class="header-btn"><i class="fas fa-volume-up"></i></button>
-            </div>
-        </header>
-
-        <!-- MAIN GAME AREA -->
-        <main class="main-game">
-            <div class="shop-view">
-                <div class="shop-flex-container">
-                    <div id="baristaArea">
-                         <svg class="barista-svg" viewBox="0 0 150 250" xmlns="http://www.w3.org/2000/svg"><g id="barista"><rect x="35" y="100" width="80" height="150" rx="10" fill="#795548"/><circle cx="75" cy="60" r="40" fill="#fce4ec"/><circle cx="60" cy="55" r="5" fill="#333"/><circle cx="90" cy="55" r="5" fill="#333"/><path d="M65 75 Q75 85 85 75" stroke="#333" stroke-width="3" fill="none"/></g></svg>
-                    </div>
-                    <div id="prepArea">
-                         <div class="prep-station-container">
-                            <div class="prep-station"></div>
-                            <div id="craftingGrid">
-                                <div class="crafting-input-area">
-                                    <div class="slot-container">
-                                        <div class="crafting-slot" id="equipmentCraftSlot" data-index="0"></div>
-                                        <div class="slot-label">Equipment</div>
-                                    </div>
-                                    <div class="slot-container">
-                                        <div class="crafting-slot ingredient-craft-slot" data-index="1"></div>
-                                        <div class="slot-label">Ingredient</div>
-                                    </div>
-                                     <div class="slot-container">
-                                        <div class="crafting-slot ingredient-craft-slot" data-index="2"></div>
-                                        <div class="slot-label">Ingredient</div>
-                                    </div>
-                                    <div class="slot-container">
-                                        <div class="crafting-slot ingredient-craft-slot" data-index="3"></div>
-                                        <div class="slot-label">Cup</div>
-                                    </div>
-                                </div>
-                                <div class="crafting-controls">
-                                     <button id="brewButton" class="action-button"><span>Brew</span></button>
-                                     <div id="brewingTimerDisplay" style="display: none;"></div>
-                                     <i class="fas fa-arrow-right brewing-arrow"></i>
-                                </div>
-                                <div class="slot-container">
-                                    <div class="crafting-slot" id="resultSlot"></div>
-                                    <div class="slot-label">Result</div>
-                                </div>
-                            </div>
-                         </div>
-                        <div id="animationArea">
-                             <div class="weighing-scale" id="weighingScale">
-                                <div class="prep-bowl" id="prepBowl">
-                                    <div class="coffee-grounds" id="coffeeGrounds"></div>
-                                </div>
-                                <div class="scale-plate"></div>
-                                <div class="scale-base"></div>
-                                <div class="scale-display" id="scaleDisplay">0g</div>
-                            </div>
-                            <div class="prep-cup" id="prepCup">
-                                <div class="liquid" id="cupLiquid"></div>
-                                <div class="steam-container" id="steamContainer">
-                                    <div class="steam-particle" style="left: 20%; animation-delay: 0s;"></div>
-                                    <div class="steam-particle" style="left: 50%; animation-delay: 0.7s;"></div>
-                                    <div class="steam-particle" style="left: 80%; animation-delay: 1.4s;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="shelvesStation">
-                        <div class="station-shelf">
-                            <div class="shelf-title">Ingredients</div>
-                            <div class="shelf-items" id="ingredientShelf"></div>
-                        </div>
-                        <div class="station-shelf">
-                            <div class="shelf-title">Equipment</div>
-                            <div class="shelf-items" id="equipmentShelf"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="intermediateProductArea">
-                    <div class="tray-title">Preparation Tray</div>
-                    <div id="trayItems"></div>
-                </div>
-
-                <div id="customerArea"></div>
-                <div class="counter-area"></div>
-            </div>
-
-            <!-- CONTROLS (BOTTOM) -->
-            <div class="controls-view">
-                <div class="panel">
-                     <div class="panel-title">Menu & Order</div>
-                     <div class="panel-content">
-                         <div class="menu-items"></div>
-                         <div id="orderDisplay">
-                             <p id="orderStatus">Waiting for customer...</p>
-                             <div id="patienceMeterContainer"><div id="patienceMeter" style="width: 100%;"></div></div>
-                             <button class="action-button" id="nextDayButton" style="display: none;"><span>Next Day</span></button>
-                        </div>
-                     </div>
-                </div>
-                <div class="panel">
-                    <div class="panel-title">Recipe & Brewing</div>
-                    <div class="panel-content" id="recipePanel">
-                        <div id="recipeDetails" class="recipe-details">
-                            <p>Select a menu item to see the recipe.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="panel">
-                     <div class="panel-title">Shop Details</div>
-                     <div class="panel-content">
-                        <div class="details-tabs">
-                            <div class="tab active" data-tab="inventory">Inventory</div>
-                            <div class="tab" data-tab="upgrades">Upgrades</div>
-                            <div class="tab" data-tab="stats">Stats</div>
-                        </div>
-                        <!-- MODIFIED/IMPROVED INVENTORY SECTION -->
-                        <div id="inventoryContent" class="tab-content active">
-                            <div id="inventory-grid"></div>
-                            <div id="restock-summary">
-                                <strong>Total Cost: $<span id="restock-total">0.00</span></strong>
-                            </div>
-                            <button class="action-button" id="purchaseButton"><span>Purchase</span></button>
-                        </div>
-                        <div id="upgradesContent" class="tab-content">
-                            <div class="upgrades"></div>
-                        </div>
-                        <div id="statsContent" class="tab-content">
-                            <div class="achievements"></div>
-                             <div style="display: flex; gap: 1rem; margin-top: 1rem;">
-                                <button class="action-button" id="saveGameButton"><span>Save</span></button>
-                                <button class="action-button" id="loadGameButton"><span>Load</span></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
+  <div id="rotate-hint" aria-live="polite">
+    <div class="rh-card">
+      <div class="rh-phone"><i></i></div>
+      <b>Tournez votre téléphone</b>
+      <span>Turn your phone sideways to play</span>
     </div>
-    <div id="messageContainer"></div>
+  </div>
+  <div id="viewport">
+    <div id="stage">
 
-    <div id="guideOverlay" class="overlay-container hidden">
-        <div class="guide-modal">
-            <button id="closeGuideButton" class="close-button">&times;</button>
-            <h2>The Grand Pour - Recipe Guide</h2>
-            <div id="guideContent" class="guide-content">
-                <!-- JS will populate this -->
-            </div>
+      <!-- ============ SCENE ============ -->
+      <div id="scene">
+        <div id="scene-bg"></div>
+        <div id="sunlight"></div>
+        <div id="goal-board" title="Today's goal: meet it before closing for a bonus">
+          <i class="chain l"></i><i class="chain r"></i>
+          <div class="gb-in"><div class="gb-head">Today's goal</div><div class="gb-text" id="goal-text"></div>
+            <div class="gb-foot"><span class="gb-bar"><i id="goal-bar"></i></span><span id="goal-prog"></span></div>
+            <div class="gb-reward" id="goal-reward"></div></div>
+          <div class="gb-tick">&#10003;</div>
         </div>
-    </div>
-
-    <div id="customerGuideOverlay" class="overlay-container hidden">
-        <div class="guide-modal">
-            <button id="closeCustomerGuideButton" class="close-button">&times;</button>
-            <h2>Customer Guide</h2>
-            <div id="customerGuideContent" class="guide-content">
-                <!-- JS will populate this -->
-            </div>
+        <div id="decor-layer"></div>
+        <div id="customer-layer"></div>
+        <div id="counter-front"></div>
+        <div id="customer-hud"></div>
+        <div id="rigs"></div>
+        <div id="counter-items">
+          <div id="work-cup" class="hidden"></div>
         </div>
+        <div id="open-sign"><div class="flip"><img class="face front" src="assets/ui/sign_open_board.png" alt="Open"><img class="face back" src="assets/ui/sign_closed_board.png" alt="Closed"></div></div>
+        <div id="fx-layer"></div>
+      </div>
+
+      <!-- ============ HUD: plaques hanging from the ceiling beam ============ -->
+      <header id="hud">
+        <div class="beam"></div>
+        <div class="plaque hang logo-plaque"><span>The Grand Pour</span></div>
+
+        <div class="plaque hang info-plaque">
+          <div class="info" title="Money"><span class="hud-ico" data-art="ui/coin" data-emoji="🪙"></span><b id="hud-money">$0</b></div>
+          <i class="nail"></i>
+          <div class="info" id="hud-rep" title="Reputation"><span id="hud-stars"></span></div>
+          <i class="nail"></i>
+          <div class="info" title="Drinks served today"><span class="hud-ico" data-art="ui/served" data-emoji="☕"></span><b id="hud-served">0</b><small>served</small></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="clock hang" title="Time left today">
+            <div class="clock-face" id="hud-dial"><i class="hand"></i></div>
+            <div class="clock-label"><b id="hud-day">Day 1</b><span id="hud-time">2:30</span></div>
+          </div>
+          <button class="medal" id="btn-shop" title="Shop Details"><span data-art="ui/ledger" data-emoji="📒"></span><em>Shop</em></button>
+          <button class="medal" id="btn-recipes" title="Recipe Book"><span data-art="ui/book" data-emoji="📖"></span><em>Recipes</em></button>
+          <button class="medal" id="btn-sound" title="Sound"><span class="glyph">♪</span><em>Sound</em></button>
+          <button class="medal" id="btn-pause" title="Pause (P)"><span class="glyph">❚❚</span><em>Pause</em></button>
+          <button class="medal" id="btn-full" title="Fullscreen (F)"><span class="glyph">⛶</span><em>Full</em></button>
+        </div>
+      </header>
+      <div id="toasts"></div>
+
+      <!-- ============ WORKSTATION: the back bar ============ -->
+      <section id="work">
+        <div class="bay" id="p-add">
+          <div class="bay-sign"><span class="step">2</span>Fill the cup <small>· brew at the machines on the counter (step 1)</small></div>
+          <div class="shelves" id="addgrid"></div>
+        </div>
+        <div class="post"></div>
+        <div class="bay" id="p-serve">
+          <div class="bay-sign"><span class="step">3</span>Serve</div>
+          <div class="rail"><i></i></div>
+          <div id="order-card"></div>
+          <div class="serve-side">
+            <button id="btn-serve" class="plaque-btn" title="Ring to serve (Space)">
+              <img class="pl idle" src="assets/ui/btn_serve.png" alt="Serve"><img class="pl lit" src="assets/ui/btn_serve_ready.png" alt="">
+              <kbd>Space</kbd>
+            </button>
+            <button id="btn-trash" class="plaque-btn" title="Throw this cup away (X)">
+              <img class="pl idle" src="assets/ui/btn_toss.png" alt="Toss"><img class="pl lit" src="assets/ui/btn_toss_hover.png" alt="">
+              <kbd>X</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ END OF DAY: the closing receipt in its frame ============ -->
+      <div id="eod" class="hidden">
+        <div class="eod-frame">
+          <div class="eod-plaque"><span id="eod-title">Fin de Journée</span></div>
+          <div class="eod-side left" id="eod-left"></div>
+          <div class="eod-slot"><div class="eod-receipt" id="eod-receipt"></div></div>
+          <div class="eod-side right" id="eod-right"></div>
+          <div class="eod-buttons">
+            <button class="eod-btn" id="eod-shop" title="Restock, upgrades and prices"><img src="assets/ui/btn_eod_shop.png" alt="Visit Shop Details"></button>
+            <button class="eod-btn" id="eod-report" title="All-time stats"><img src="assets/ui/btn_eod_report.png" alt="View Full Financial Report"></button>
+            <button class="eod-btn next" id="eod-next" title="Open the café again (Enter)"><img src="assets/ui/btn_eod_next.png" alt=""><span id="eod-next-label">Open Day 2</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ MODAL (shop, recipes) ============ -->
+      <div id="modal" class="hidden">
+        <div class="modal-card">
+          <button class="modal-close" id="modal-close" title="Close (Esc)">✕</button>
+          <div class="modal-sign" id="modal-title">Shop Details</div>
+          <div class="tabs" id="modal-tabs"></div>
+          <div class="modal-body" id="modal-body"></div>
+        </div>
+      </div>
+
+      <!-- ============ JOURNAL (how to play) ============ -->
+      <div id="journal" class="hidden">
+        <div class="book">
+          <div class="ribbon"></div>
+          <button class="j-close" id="j-close" title="Close (Esc)">✕</button>
+          <div class="page left" id="j-left"></div>
+          <div class="page right" id="j-right"></div>
+          <button class="j-nav prev" id="j-prev" title="Previous page">‹</button>
+          <button class="j-nav next" id="j-next" title="Next page">›</button>
+          <div class="j-dots" id="j-dots"></div>
+        </div>
+      </div>
+
+      <!-- ============ TITLE: the storefront on Rue des Tilleuls ============ -->
+      <div id="title-screen">
+        <div id="street-cam">
+          <div id="street-drift">
+            <div id="street">
+              <img id="street-bg" src="assets/bg/storefront.jpg" alt="">
+              <div class="fascia-name"><span>The Grand Pour</span></div>
+              <div class="board-gold"><b>Café · Torréfaction</b><small>Rue des Tilleuls · depuis 1952</small></div>
+              <div class="glint window-glint"><i></i></div>
+              <div class="glint door-glint"><i></i></div>
+              <div class="lamp-glow"></div>
+              <div class="cup-steam" style="left:526px;top:770px"><i></i><i></i><i></i></div>
+              <div class="cup-steam" style="left:1080px;top:774px"><i></i><i></i><i></i></div>
+              <div id="door-sign"><div class="flip"><img class="face front" src="assets/ui/sign_closed.png" alt="Closed"><img class="face back" src="assets/ui/sign_open.png" alt="Open"></div></div>
+              <div id="leaves"></div>
+            </div>
+          </div>
+        </div>
+        <div class="street-light"></div>
+        <div class="motes" id="motes"></div>
+
+        <div class="aframe">
+          <div class="chalkboard">
+            <div class="chalk-title">Today's Menu</div>
+            <div id="loading"><span>Brewing</span><div class="pot"><div id="loading-bar"></div></div></div>
+            <nav id="title-buttons" class="hidden">
+              <button class="chalk-item" id="btn-continue"><span>Continue</span><small id="continue-sub"></small></button>
+              <button class="chalk-item" id="btn-new"><span>Open a New Shop</span></button>
+              <button class="chalk-item" id="btn-howto"><span>How to Play</span></button>
+            </nav>
+            <div class="chalk-doodle">☕ ~ ♥</div>
+          </div>
+          <i class="leg l"></i><i class="leg r"></i>
+        </div>
+        <button class="title-corner" id="btn-full-title" title="Fullscreen (F)">⛶ Fullscreen</button>
+      </div>
+      <div id="flash"></div>
+
     </div>
+  </div>
 
-
- <script src="script.js"></script>
-    
+  <script src="js/data.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
 </body>
 </html>
-
