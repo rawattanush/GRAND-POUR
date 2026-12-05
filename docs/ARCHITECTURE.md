@@ -1,0 +1,106 @@
+# Architecture
+
+The Grand Pour is a static site: one HTML page, one stylesheet, four scripts and a folder of art. There's no framework and no build step.
+
+## Files
+
+| File | Role |
+|---|---|
+| `index.html` | All markup: title screen, café scene, HUD, workbench, tutorial, closing screen, modal, journal |
+| `css/style.css` | Layout, art placement, animation. Later sections override earlier ones; each starts with a banner comment. |
+| `js/data.js` | Pure data and small helpers: `INGREDIENTS`, `PREP`, `ADDONS`, `STATIONS`, `DRINKS`, `CUSTOMERS`, `SHOP_UPGRADES`, `CUSTOMER_LINES`, constants (`DAY_LENGTH`, `RENT`, `MAX_STATION_LEVEL`), `stationTime()`, `upgradeCost()`, `lineFor()` |
+| `js/assets.js` | `ASSET_MANIFEST` / `AUDIO_MANIFEST` and the `Art` helper (`Art.img`, `Art.drink`, `Art.customer`, `Art.equipment` and so on), with emoji fallbacks if an image is missing |
+| `js/audio.js` | `Sound`: loads the clips, plays effects, runs the music, and handles the sound modes |
+| `js/game.js` | `Game`: state, the loop, all rendering and all rules |
+
+Scripts load in that order and share globals.
+
+## The stage
+
+Everything is laid out on a fixed **1600 × 900** stage (`#stage`). `Game.fit()` scales it to the window (or `visualViewport` on phones), letterboxed and centred. Every pixel value in the CSS and in `js/game.js` is in stage pixels.
+
+- The café scene (`#scene`) is the top 660 px. The workbench (`#work`) is the bottom 240 px.
+- The background `assets/bg/shop.jpg` is 2400 px wide, drawn at 2/3 scale. Its features (the counter, the door, the shelves) line up with the positions in `RIG_POS`, `QUEUE_X` and the decor positions in `game.js`.
+
+## State
+
+`Game.s` holds the whole save:
+
+```
+money, rep, day, dayTime, open
+inv        stock on the shelves (beans, milk, cups…)
+prep       finished parts waiting on the shelf (ground, shot, steamed…)
+stations   { unlocked, level } per machine
+prices     current menu price per drink
+upgrades   shop upgrades owned
+discovered customer types met
+queue      customers in line (not saved)
+cup        { type, contents } on the counter
+stats      all-time totals
+today      this day's totals: served, earned, tips, walkouts, spent, perfect, bonus, cogs, types, drinks, newFaces, repStart
+goal       today's chalkboard goal
+hints, tutorialDone
+```
+
+`save()` writes it to `localStorage` under `grandpour_v2`. `load()` merges a save over `fresh()`, so saves made before a new field existed still load.
+
+`Game.jobs` (not saved) holds each machine's running batch: `{ t, total, queue }`.
+
+## The loop
+
+`loop()` runs on `requestAnimationFrame`. It calls `tick(dt)` unless the game is paused, or a modal, the journal or the title screen is open. While the tutorial runs, it also keeps the spotlight positioned.
+
+`tick(dt)`:
+
+1. Advances the day clock and spawns customers. Both are held while the tutorial runs. At `DAY_LENGTH` it closes the shop, and when the queue empties it calls `endDay()`.
+2. Drains each customer's patience (front of the line fastest) and walks them out at zero.
+3. Advances machine batches. A finished batch adds one to `prep` and dings.
+4. Calls `updateLive()` for the patience bars, progress bars and clock.
+
+## Rendering
+
+Rendering is plain DOM. Each `render*()` writes HTML for one area, usually skipping the write when nothing changed (a `data-key` holds the last HTML):
+
+| Function | Area |
+|---|---|
+| `renderHUD()` | money, stars, day, served, and the goal board |
+| `renderStations()` | machines on the counter (`#rigs`) |
+| `renderTray()` | the workbench shelf (`#addgrid`) |
+| `renderCup()` / `renderTicket()` | the cup on the counter and the order ticket |
+| `renderCustomers()` | the people in line and their bubbles |
+| `renderGoal()` | the chalkboard |
+| `renderAll()` | all of the above |
+
+Clicks are wired once in `bind()`, and by delegation for re-rendered lists.
+
+## Rules, by feature
+
+| Feature | Where |
+|---|---|
+| Spawning, orders, favourites | `spawnCustomer()`, `availableDrinks()` |
+| Brewing | `runStation()`, `unlockStation()`, `upgradeStation()` |
+| Filling the cup | `pickCup()`, `addToCup()`, `addAddon()`, `trashCup()`, `matchDrink()` |
+| Serving, tips, reputation | `serve()`, `earn()`, `changeRep()` |
+| Price reactions | `priceTier()`, `grumble()`, `refusePrice()`, `repriced()`, `checkPriceChanges()` |
+| Hints | `missingForOrder()`, `neededStations()` |
+| Daily goal | `newGoal()`, `goalText()`, `goalProgress()`, `checkGoal()` |
+| Closing | `endDay()`, `showClosing()`, `nextDay()` |
+| Shop cabinet | `openShop()`, `tab_*()` builders, `bind_*()` handlers |
+| First-shift tutorial | `startTutorial()`, `tutSteps()`, `tutUpdate()`, `endTutorial()` |
+| Title and walk-in | `titleDecor()`, `enterShop()` |
+| Phones | `fit()`, `goLandscape()`, the portrait check in `boot()` and `start()` |
+
+## The tutorial
+
+`tutSteps()` returns the nine steps, rebuilt from the current state every frame. Reading steps have `read: true` and wait for "Got it". Action steps have a `done()` test. `tutUpdate()` moves on when `done()` passes, and steps back if an earlier action is undone (for example, the cup was tossed). It also places the ring (`.tut-ring`, a big box-shadow that dims everything else) over the target and the note beside it. While it runs, the clock, arrivals and patience are held. The first customer always orders an espresso, since that's the shortest drink.
+
+## Common changes
+
+- **Add a drink:** add it to `DRINKS` in `data.js`, using parts from `PREP`/`ADDONS`. Add its art to `assets/drinks/` and to `ASSET_MANIFEST`. Customers will order it once the machines it needs are owned.
+- **Add a customer type:** add it to `CUSTOMERS` and `CUSTOMER_LINES`, with portraits in `assets/customers/` (`<type>_<variant>_<mood>.png`).
+- **Tune difficulty:** `DAY_LENGTH`, `RENT`, `spawnDelay()`, customer `patience`/`sens`, and the numbers in `newGoal()`.
+- **Move something in the scene:** positions are stage pixels, in `RIG_POS`, `QUEUE_X` and the decor positions in `game.js`, or in the matching CSS.
+
+## Assets
+
+Art was painted as sheets and cut into the PNGs under `assets/`. `ASSETS.md` lists every file the game looks for. `tools/make_audio.py` produced the sound effects.

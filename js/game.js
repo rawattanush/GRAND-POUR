@@ -51,6 +51,7 @@ const Game = {
       today: { served: 0, earned: 0, tips: 0, walkouts: 0, spent: 0, perfect: 0, bonus: 0, cogs: {}, types: {}, drinks: {}, newFaces: [], repStart: 1.5 },
       goal: null,
       hints: true,
+      tutorialDone: false,
     };
   },
 
@@ -182,7 +183,8 @@ const Game = {
     if (!this.loopStarted) { this.loopStarted = true; requestAnimationFrame(t => this.loop(t)); }
     if (matchMedia('(orientation: portrait) and (pointer: coarse)').matches && !this.paused) { this.autoPaused = true; this.setPaused(true); }
     setInterval(() => this.save(true), 60000);
-    if (this.s.stats.served === 0) setTimeout(() => this.toast('Bienvenue! Customers are on their way ☕', 'good'), this.entering ? 2300 : 0);
+    if (this.s.stats.served === 0 && !this.s.tutorialDone) setTimeout(() => this.startTutorial(), this.entering ? 2700 : 300);
+    else if (this.s.stats.served === 0) setTimeout(() => this.toast('Bienvenue! Customers are on their way ☕', 'good'), this.entering ? 2300 : 0);
   },
 
   bind() {
@@ -205,6 +207,7 @@ const Game = {
       const inJournal = !$('#journal').classList.contains('hidden');
       const inEod = !$('#eod').classList.contains('hidden');
       if (inEod) { if (e.key === 'Enter') { e.preventDefault(); this.nextDay(); } return; }
+      if (this.tut && e.key === 'Enter' && !$('#tut-next').classList.contains('hidden')) { e.preventDefault(); return this.tutNext(); }
       const playing = this.s && $('#modal').classList.contains('hidden') && !inJournal && $('#title-screen').classList.contains('hidden');
       if (e.key === 'f' || e.key === 'F') return this.toggleFullscreen();
       if (e.key === 'm' || e.key === 'M') return $('#btn-sound').click();
@@ -246,13 +249,16 @@ const Game = {
     const dt = Math.min(0.1, (t - this.last) / 1000); this.last = t;
     const frozen = this.paused || !$('#modal').classList.contains('hidden') || !$('#title-screen').classList.contains('hidden') || !$('#journal').classList.contains('hidden');
     if (!frozen && this.s) this.tick(dt);
+    if (this.tut) this.tutUpdate();
     requestAnimationFrame(tt => this.loop(tt));
   },
 
   tick(dt) {
     const s = this.s;
     // day clock
-    if (s.open) {
+    if (s.open && this.tut) {
+      // first-shift tutorial: the clock and the door wait for you
+    } else if (s.open) {
       s.dayTime += dt;
       if (s.dayTime >= DAY_LENGTH) { s.open = false; this.toast('Closing time! Finish serving your queue.'); this.renderSign(); }
       s.spawnIn -= dt;
@@ -263,7 +269,7 @@ const Game = {
     // patience
     const patienceMul = s.upgrades.decor ? 0.8 : 1;
     s.queue.slice().forEach((c, i) => {
-      if (c.leaving) return;
+      if (c.leaving || this.tut) return;
       c.patience -= dt * (i === 0 ? 1 : (s.upgrades.bench ? 0.35 : 0.55)) * patienceMul;
       if (c.patience <= 0) this.walkout(c);
     });
@@ -682,6 +688,110 @@ const Game = {
     c[k] = (c[k] || 0) + amt * i.cost / i.pack;
   },
   changeRep(d) { this.s.rep = Math.max(0.5, Math.min(5, this.s.rep + d)); this.renderHUD(); },
+
+  // ---------------- FIRST-SHIFT TUTORIAL ----------------
+  // A spotlight on one thing at a time and a short note. The action steps read the game state, so they move on by
+  // themselves (and step back if you toss the cup); the reading steps wait for "Got it".
+  startTutorial() {
+    const s = this.s; if (!s || this.tut) return;
+    s.hints = true;
+    if (!s.queue.filter(c => !c.leaving).length) this.spawnCustomer();
+    const c = this.front();
+    if (c) {   // the first guest keeps it simple: an espresso
+      c.order = 'espresso'; c.quoted = s.prices.espresso; c.patience = c.max; c.say = null; c.mood = 'neutral'; c.line = lineFor(c.type, 'greet');
+    }
+    this.tut = { i: 0 };
+    $('#tut-next').onclick = () => { Sound.play('click'); this.tutNext(); };
+    $('#tut-skip').onclick = () => { Sound.play('click'); this.endTutorial(true); };
+    this.renderCustomers(); this.renderAll();
+    $('#tut').classList.remove('hidden');
+    this.tutShow(true);
+  },
+  tutSteps() {
+    const s = this.s, j = this.jobs, cup = s.cup;
+    const ground = s.prep.ground > 0 || (j.grinder && j.grinder.queue > 0);
+    const shot = s.prep.shot > 0 || (j.espresso && j.espresso.queue > 0);
+    const grinding = j.grinder && j.grinder.queue > 0;
+    const pulling = j.espresso && j.espresso.queue > 0;
+    return [
+      { read: true, target: () => { const c = this.front(); return c && $(`#chud-${c.id}`); }, title: 'Your first customer',
+        text: "Their order is in the speech bubble. The bar underneath is their patience: when it runs out they leave. It's paused while you learn." },
+      { read: true, target: '#order-card', title: 'The order ticket',
+        text: 'The ticket shows what goes into the drink and ticks each part off as you add it. An espresso is a mug and one espresso shot.' },
+      { target: cup.type && cup.type !== 'cup' ? '#btn-trash' : '[data-cup="cup"]', title: cup.type && cup.type !== 'cup' ? 'Wrong cup' : 'Grab a mug',
+        text: cup.type && cup.type !== 'cup' ? "That's an iced cup. Tap Toss to throw it away, then take a mug." : 'Tap the mug on the shelf to put it on the counter.',
+        done: () => cup.type === 'cup' },
+      { target: '.rig[data-k="grinder"]', title: 'Grind the beans',
+        text: 'Machines live on the counter. Tap the grinder to turn beans into ground coffee.', done: () => ground || shot || cup.contents.includes('shot') },
+      { target: '.rig[data-k="espresso"]', title: grinding ? 'Grinding…' : 'Pull a shot',
+        text: grinding ? 'Wait for the ding, then tap the espresso machine. It needs the ground coffee.' : 'Tap the espresso machine to pull a shot.',
+        done: () => shot || cup.contents.includes('shot') },
+      { target: '[data-prep="shot"]', title: pulling && !s.prep.shot ? 'Pulling the shot…' : 'Pour it in',
+        text: pulling && !s.prep.shot ? 'Finished drinks wait on the shelf below. When the shot appears, tap it to pour it into the mug.' : 'Tap the espresso shot on the shelf to pour it into the mug.',
+        done: () => cup.contents.includes('shot') },
+      { target: '#btn-serve', title: 'Ring the bell', text: "That's an espresso! Tap Serve to hand it over. On a keyboard, Space does the same.", done: () => s.today.served > 0 },
+      { read: true, target: '#goal-board', title: 'Parfait! One more thing',
+        text: "Each day the chalkboard sets a goal. Meet it before closing for a cash bonus. When the day ends, you'll get the receipt for the day." },
+      { read: true, target: '.hud-right', title: 'Your tools', last: true,
+        text: 'Shop: restock, set prices, buy new machines. Recipes: every drink and what goes in it. You can replay this from Shop › Stats.' },
+    ];
+  },
+  tutNext() {
+    const t = this.tut; if (!t) return;
+    const steps = this.tutSteps();
+    if (steps[t.i] && steps[t.i].last) return this.endTutorial(false);
+    t.i++; this.tutShow(true);
+  },
+  tutShow(flash) {
+    const t = this.tut, st = this.tutSteps()[t.i]; if (!st) return this.endTutorial(false);
+    const key = t.i + st.title + st.text;
+    if (t.key !== key) {
+      t.key = key;
+      $('#tut-step').textContent = `${t.i + 1} / ${this.tutSteps().length}`;
+      $('#tut-title').textContent = st.title; $('#tut-text').textContent = st.text;
+      $('#tut-next').classList.toggle('hidden', !st.read);
+      $('#tut-next').textContent = st.last ? "Open the café!" : 'Got it';
+      const card = $('#tut .tut-card'); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+    }
+    this.tutUpdate();
+  },
+  // keep the ring on the target and the note beside it; move on when an action step is done
+  tutUpdate() {
+    const t = this.tut; if (!t) return;
+    const steps = this.tutSteps(), st = steps[t.i]; if (!st) return;
+    const blocked = !$('#modal').classList.contains('hidden') || !$('#eod').classList.contains('hidden') || !$('#journal').classList.contains('hidden');
+    $('#tut').classList.toggle('away', blocked);
+    if (st.done && st.done()) { t.i++; Sound.play('ding', .5, 1.3); return this.tutShow(true); }
+    // an action undone (the cup tossed): step back to where the game really is
+    if (!st.read && t.i > 2) { for (let k = 2; k < t.i; k++) if (steps[k].done && !steps[k].done()) { t.i = k; return this.tutShow(true); } }
+    if (st.key !== t.key) { const kk = t.i + st.title + st.text; if (kk !== t.key) return this.tutShow(); }
+    const el = typeof st.target === 'function' ? st.target() : $(st.target); if (!el) return;
+    const stage = $('#stage').getBoundingClientRect(), sc = stage.width / 1600;
+    let r = el.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) {   // the machines are positioned children of a zero-size anchor
+      const kids = [...el.children].map(k => k.getBoundingClientRect()).filter(k => k.width > 0);
+      if (kids.length) r = { left: Math.min(...kids.map(k => k.left)), top: Math.min(...kids.map(k => k.top)), right: Math.max(...kids.map(k => k.right)), bottom: Math.max(...kids.map(k => k.bottom)) };
+    }
+    const pad = 10, x = (r.left - stage.left) / sc - pad, y = (r.top - stage.top) / sc - pad;
+    const w = (r.right - r.left) / sc + pad * 2, h = (r.bottom - r.top) / sc + pad * 2;
+    const ring = $('#tut .tut-ring');
+    ring.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+    // the note sits below the target when there's room, otherwise above, otherwise to the side
+    const card = $('#tut .tut-card'), cw = card.offsetWidth || 340, ch = card.offsetHeight || 170;
+    let cx = Math.max(16, Math.min(1600 - cw - 16, x + w / 2 - cw / 2)), cy;
+    if (y + h + ch + 26 < 890) cy = y + h + 18;
+    else if (y - ch - 26 > 8) cy = y - ch - 18;
+    else { cy = Math.max(16, Math.min(900 - ch - 16, y + h / 2 - ch / 2)); cx = x > 800 ? x - cw - 22 : x + w + 22; }
+    card.style.left = cx + 'px'; card.style.top = cy + 'px';
+  },
+  endTutorial(skipped) {
+    if (!this.tut) return;
+    this.tut = null; this.s.tutorialDone = true;
+    $('#tut').classList.add('hidden');
+    this.s.spawnIn = Math.min(this.s.spawnIn, 2.5);
+    this.toast(skipped ? 'Tutorial skipped. Replay it any time from Shop › Stats' : 'Bonne chance! The café is open ☕', 'good');
+    this.renderAll(); this.save(true);
+  },
 
   // ---------------- DAILY GOAL (the chalkboard by the window) ----------------
   newGoal() {
@@ -1106,6 +1216,7 @@ const Game = {
       <div class="stat-actions">
         <button class="btn" id="st-save">Save</button><button class="btn" id="st-load">Load</button>
         <button class="btn ghost" id="st-hints">Recipe hints: ${this.s.hints ? 'On' : 'Off'}</button>
+        <button class="btn ghost" id="st-tutorial">Replay tutorial</button>
         <button class="btn danger" id="st-reset">New Game</button>
       </div>`;
   },
@@ -1116,6 +1227,7 @@ const Game = {
       this.s.hints = !this.s.hints; Sound.play('click'); this.refreshShop();
       this.renderTray(); this.renderStations(); this.renderTicket(); this.save(true);
     };
+    $('#st-tutorial').onclick = () => { this.s.tutorialDone = false; this.fromSummary = false; this.closeModal(); setTimeout(() => this.startTutorial(), 250); };
     $('#st-reset').onclick = () => { if (confirm('Erase your shop and start over?')) { localStorage.removeItem(SAVE_KEY); this.s = this.fresh(); this.jobs = {}; this.closeModal(); } };
   },
 
