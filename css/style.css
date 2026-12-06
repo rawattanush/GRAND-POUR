@@ -1189,4 +1189,4 @@ html.holiday #eod.shown #eod-next { animation-name: nextGlowX; }
 @keyframes nextGlowX { 50% { filter: drop-shadow(0 6px 6px #0008) drop-shadow(0 0 16px #ffd98a99); } }
 
 /* the chalkboard sign stands outside on the pavement: seen through the door glass, it darkens with the street at night */
-#decor-sign { filter: drop-shadow(0 2px 2px #0004) saturate(.9) brightness(calc(.96 - .5 * var(--night, 0))); animation: none; }
+#decor-sign { filter: drop-shadow(0 2px 2px #0004) saturate(.9) brightness(calc(.96 - .5 * var(--night, 0))); animation: none; clip-path: inset(0 0 12px 0); }

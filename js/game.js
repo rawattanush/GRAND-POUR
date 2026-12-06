@@ -980,12 +980,11 @@ const Game = {
   },
 
   renderDecor() {
-    // the plant stands on the floor between the stool and the island (on the window bar in the holiday, where the stove takes that spot);
-    // the chalkboard stands outside on the pavement, seen through the door glass; extra stools need no sprite
+    // the plant sits on the window bar; the chalkboard stands on the pavement right outside the door; extra stools need no sprite
     const pos = {
-      decor:  Holiday.on ? { left: 196, top: 252, w: 50, h: 100, e: '🪴' } : { left: 330, top: 436, w: 80, h: 160, e: '🪴' },
+      decor:  { left: 196, top: 252, w: 50, h: 100, e: '🪴' },     // on the window bar
       tipjar: { left: 474, top: 352, w: 82,  h: 114, e: '🫙' },   // left end of the island top
-      sign:   { left: 548, top: 302, w: 52, h: 64, e: '🪧' },
+      sign:   { left: 538, top: 290, w: 78, h: 98, e: '🪧' },      // just outside the door, its feet behind the counter
     };
     $$('#counter-items .decor').forEach(el => el.remove());
     $('#decor-layer').innerHTML = Object.keys(SHOP_UPGRADES).filter(k => this.s.upgrades[k] && pos[k]).map(k => {
