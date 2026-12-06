@@ -29,10 +29,11 @@ Not sure what goes in a drink? The **Recipe Book** (top right) lists every one.
 - Set your own prices. A little over the fair price and customers grumble but pay; too much and they walk out. They also notice if you raise a price while they're waiting.
 - A daily goal on the chalkboard with a cash bonus
 - Closing-day receipt: sales, tips, stock used, rent, highlights and who visited
+- No dead ends: rent is waived on a day with no sales and never takes more than half the till, the clock stops if you step away, a neighbour sends a starter crate if the shelves and till are both empty, single servings can be bought when a full pack is out of reach, and the closing screen warns you when prices are driving customers away
 - Shop cabinet for inventory, upgrades, menu and prices, customers and stats
 - Recipe hints you can turn off, music and sound, and automatic saving in the browser
 - Works on desktop and on phones held sideways
-- Holiday season, 1–25 December: the café and the storefront dress for Christmas, snow falls outside, the café stays open into the evening (afternoon light fades to dusk, then night, over each shop day), the title street follows your own clock, three holiday drinks join the menu, and holiday music plays. Turn it on, off or leave it on Auto from the title screen or Shop › Stats.
+- Holiday season, 1–25 December: the café and the storefront dress for Christmas, snow falls outside, the café stays open into the evening (afternoon light fades to dusk, then night, over each shop day), the title street follows your own clock, three holiday drinks join the menu, every customer type has its own holiday lines (with holiday grumbles and walk-outs over prices), the closing screen becomes a garland frame over a late-night café, and holiday music plays. Turn it on, off or leave it on Auto from the title screen or Shop › Stats.
 
 ## Controls
 
@@ -51,6 +52,8 @@ On touch screens everything is tap to play.
 
 - **[Gameplay guide](docs/GAMEPLAY.md):** every drink, machine, customer, price and rule
 - **[Architecture](docs/ARCHITECTURE.md):** how the code is organised and how to change things
+- **[Changelog](CHANGELOG.md):** what changed, version by version
+- **[Assets](ASSETS.md):** every image and sound the game looks for
 
 ## Run locally
 
@@ -69,6 +72,8 @@ The site is static, so any static host works. It's deployed on Vercel as the `gr
 ```
 vercel deploy --prod
 ```
+
+The holiday music in `assets/audio/xmas/` is licensed for use in the game but not for redistribution, so it isn't in the repository. Deploy from a copy of the repository with those five files added (`title_choir`, `day_jingles`, `day_bells`, `day_elves`, `night_christmas`, all `.mp3`). Without them the game falls back to the normal café music.
 
 ## Project structure
 

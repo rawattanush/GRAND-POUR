@@ -187,6 +187,30 @@ Every sound already has a synthesized placeholder, so add these whenever you lik
 
 ---
 
+## Holiday season (shipped)
+
+These are already in the game. They're listed so the set stays complete if any are redrawn.
+
+| File | Size | Description |
+|---|---|---|
+| `bg/shop_xmas.jpg` | 2400×1018 | the café dressed for Christmas, winter afternoon light |
+| `bg/shop_xmas_dusk.jpg` | 2400×1018 | the same at dusk |
+| `bg/shop_xmas_night.jpg` | 2400×1018 | the same at night, lamps and fairy lights lit |
+| `bg/shop_xmas_outside_mask.png` | 1600×679 | alpha mask of what's seen through the glass, so snow falls only outside |
+| `bg/storefront_xmas.jpg` | 3168×1344 | the storefront with garlands, wreath and snow, fascia lettering cleared |
+| `bg/storefront_xmas_dusk.jpg`, `bg/storefront_xmas_night.jpg` | 3168×1344 | the storefront at dusk and at night |
+| `ui/xmas_board.png` | 992×909 | garland chalkboard on legs, for the title menu |
+| `ui/xmas_eod_frame.png` | 901×775 | closing-screen garland frame over a late-night café (used as a 9-slice) |
+| `ui/xmas_eod_plaque.png` | 686×148 | holly brass plaque, blank |
+| `ui/xmas_eod_paper.png` | 640×670 | receipt paper with candy canes, blank |
+| `ui/xmas_btn_eod_shop.png`, `ui/xmas_btn_eod_report.png` | ~650 wide | festive closing buttons, text painted in |
+| `ui/xmas_btn_eod_next.png` | 660×182 | green button with a little tree, blank (the day number is drawn over it) |
+| `drinks/viennois.png`, `drinks/chocolat.png`, `drinks/icedginger.png` | | holiday drinks |
+| `ingredients/gingerbread.png` | | gingerbread syrup bottle |
+| `audio/xmas/*.mp3` | | five holiday tracks; licensed for the game only, so not in the repository (see the README) |
+
+---
+
 ## Priority order (if you want to go in batches)
 
 1. **Customers, neutral mood only** (8 images). This gives the biggest visual upgrade.

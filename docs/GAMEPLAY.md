@@ -13,6 +13,8 @@ Everything the game does, with the actual numbers from `js/data.js`.
 - [Daily goal](#daily-goal)
 - [Shop upgrades](#shop-upgrades)
 - [Closing time](#closing-time)
+- [No dead ends](#no-dead-ends)
+- [Holiday season](#holiday-season)
 - [Settings and saving](#settings-and-saving)
 
 ---
@@ -22,7 +24,8 @@ Everything the game does, with the actual numbers from `js/data.js`.
 - A day lasts **150 seconds** of play. The clock is at the top right.
 - Customers arrive every 9 to 15 seconds or so, faster with more stars and with the Chalkboard Sign. Up to three can queue at once.
 - When the clock runs out the sign flips to CLOSED. Nobody new comes in, but you finish serving whoever is in line.
-- Once the last customer leaves, **rent of $15** is paid and the closing receipt appears.
+- Once the last customer leaves, **rent of up to $15** is paid and the closing receipt appears. Rent is waived on a day with no sales and never takes more than half the till (see [No dead ends](#no-dead-ends)).
+- The clock only runs while you're in the café with nothing open: not on the title screen, the closing screen, in the shop, the recipe book or the guide, and not while paused.
 - You start with **$100**, 1.5 stars, and the grinder, espresso machine and kettle.
 
 ## Making drinks
@@ -108,7 +111,7 @@ You set every drink's price in Shop › Menu & Prices. Each drink has a **fair p
 
 - **Income:** the drink's price, plus a tip. The tip chance is 30%, +25% for a perfect serve, +15% with the Tip Jar, and −25% if they grumbled.
 - **A perfect serve** is a correct drink handed over before the customer's patience drops below half.
-- **Stock:** restock in Shop › Inventory, one pack at a time or five.
+- **Stock:** restock in Shop › Inventory, one pack at a time or five. Each card also has a small **just one** link that buys a single serving at a 50% mark-up, for when a full pack is out of reach.
 
 | Stock | Pack | Price | You start with |
 |---|---|---|---|
@@ -120,6 +123,20 @@ You set every drink's price in Shop › Menu & Prices. Each drink has a **fair p
 | Chocolate syrup | 250 ml | $6.00 | 250 ml |
 | Ceramic cups | 25 | $2.50 | 40 |
 | Iced cups | 25 | $3.00 | 15 |
+| Gingerbread syrup (holiday) | 250 ml | $6.50 | 250 ml |
+
+Single servings ("just one"):
+
+| Stock | One serving | Price |
+|---|---|---|
+| Coffee beans | 18 g | $1.35 |
+| Water | 300 ml | $0.45 |
+| Milk | 150 ml | $1.15 |
+| Vanilla, caramel syrup | 30 ml | $0.90 |
+| Chocolate syrup | 30 ml | $1.10 |
+| Gingerbread syrup | 30 ml | $1.20 |
+| Ceramic cup | 1 | $0.15 |
+| Iced cup | 1 | $0.20 |
 
 ## Reputation
 
@@ -150,26 +167,53 @@ Goals get bigger as the days go on, and the same kind never comes up two days ru
 
 ## Shop upgrades
 
-| Upgrade | Cost | Effect |
-|---|---|---|
-| Tip Jar | $120 | +15% chance of a tip |
-| Waiting Bench | $200 | people in line lose patience 35% slower |
-| Cozy Decor | $250 | customers are 25% more patient |
-| Chalkboard Sign | $300 | customers arrive 20% faster |
+| Upgrade | Cost | Effect | In the café |
+|---|---|---|---|
+| Tip Jar | $120 | +15% chance of a tip | a jar on the end of the counter that fills with coins and notes |
+| Window Bar Stools | $200 | people in line lose patience 35% slower | no sprite: the stool painted at the window bar stands for it |
+| Cozy Decor | $250 | customers are 25% more patient | a potted plant on the window bar |
+| Chalkboard Sign | $300 | customers arrive 20% faster | an A-frame on the pavement right outside the door, seen through the glass; it darkens with the street at night |
+
+Window Bar Stools used to be the Waiting Bench. Saves that bought the bench keep the upgrade under its new name.
 
 ## Closing time
 
 The closing screen shows:
 
-- **Receipt:** drinks served, walk-outs, sales, tips, the goal bonus, money spent, rent, the stock used today with its cost, profit on drinks sold, net for the day, and cash in the till.
-- **Today's highlights:** the goal, best day yet, no walk-outs, perfect serves, a full tip jar, first-time visitors, and how your stars moved.
+- **Receipt:** drinks served, walk-outs, sales, tips, the goal bonus, money spent, rent (marked *waived, no sales* or *capped at half the till* when either applies), the stock used today with its cost, profit on drinks sold, net for the day, and cash in the till. A PROFIT or LOSS stamp lands at the end.
+- **Today's highlights:** the goal, best day yet, no walk-outs, perfect serves, a full tip jar, first-time visitors, how your stars moved, "Shop closed — no operating charges" on a day with no sales, and the bakery's crate if it came.
+- **Price warning:** if two or more customers walked out over prices and that's at least as many as you served, a red slip is pinned under the highlights: "Customers are walking out — prices are too high!"
 - **Who stopped by:** each customer type and how many came.
 
-From here you can go to the shop to restock and upgrade, see the full stats, or open the next day (Enter).
+From here you can go to the shop to restock and upgrade (on a price-warning day this opens straight on Menu & Prices, with the prices regular customers will refuse pulsing in red), see the full stats, or open the next day (Enter).
+
+## No dead ends
+
+A save should never get stuck, whether you step away or have a bad run.
+
+| Situation | What happens |
+|---|---|
+| A day with no sales | Rent is waived. The receipt reads "Rent · waived, no sales" and the highlights say "Shop closed — no operating charges". |
+| A lean day | Rent is capped at half the cash in the till, rounded down to the cent, so it can never put you in debt. With $12 in the till, rent is $6. |
+| You step away mid-shift | Three walk-outs in a row with no click, tap or key press in between stop the clock behind a "Café paused — are you still there?" note. Nothing runs and nothing is charged until you press "I'm back" (or Enter/Space). |
+| Bare shelves, empty till | If the shop can't make even an espresso (a cup, beans or a ground or pulled shot, and water) and the till can't cover single servings of what's missing, Madame Laurent from the boulangerie next door leaves a starter crate: 5 cups, 90 g of beans and a litre of water, topping up only what's short. It can come once a day, and checks run each morning and every two seconds while the shop is open. Any debt from an old save is cleared at the same time. |
+| Short of one thing | Buy a single serving with the "just one" link in Shop › Inventory. |
+| Prices too high | The red warning slip on the closing screen, and the shop opens on Menu & Prices with the offending prices pulsing. |
+
+None of these run during the first-shift tutorial, which holds the clock anyway.
 
 ## Holiday season
 
-From 1 to 25 December (or whenever it's set to On in Shop › Stats or with the Noël button on the title screen) the café is decorated for Christmas. Each shop day runs from 3 pm to 11 pm on the café clock: the light goes from a winter afternoon through dusk to night while you work, without making the day any longer. Snow falls outside the windows, the wood stove flickers and the fairy lights twinkle. On the title screen the street is lit for the time on your own clock. Some customers have holiday lines, and after dark they say bonsoir.
+From 1 to 25 December (or whenever it's set to On in Shop › Stats or with the Noël button on the title screen) the café is decorated for Christmas. The Noël button cycles Auto → On → Off, and the choice is remembered.
+
+- **Evening light.** Each shop day runs from 3 pm to 11 pm on the café clock: the light goes from a winter afternoon through dusk to night while you work, without making the day any longer. Snow falls outside the windows, the wood stove flickers, the fairy lights twinkle and the sprites dim with the room.
+- **Title street.** The storefront is lit for the time on your own clock (dusk from about 3:30 pm, night from about 5 pm, back to day in the morning), with snow and twinkling lights. The menu sits on a garland chalkboard on the pavement beside the door.
+- **Drinks.** Café Viennois, Chocolat Chaud and the Iced Gingerbread Latte join the menu (see [Drinks](#drinks)), and Gingerbread Syrup appears on the rail and in the inventory.
+- **Dialogue.** Every customer type except the jogger has its own holiday lines for greetings, waiting, perfect serves, wrong drinks, grumbling at a price and walking out over one. About 85% of what they say during the season comes from these. Greetings that open with *Bonjour* aren't used after dark, and ones that open with *Bonsoir* aren't used in the early afternoon. Now and then someone says a general seasonal line instead. The jogger keeps the year-round lines.
+- **Closing screen.** A garland frame around a late-night café with a snowy window, a holly plaque, candy-cane receipt paper and festive buttons.
+- **Music.** A choir on the title screen, jingles in the afternoon and a night track after dark, crossfading as the evening goes on.
+
+With the season off, the holiday drinks, syrup, lines and scenery all disappear, and the café is exactly as the rest of the year.
 
 ## Settings and saving
 
