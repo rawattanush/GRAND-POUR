@@ -101,7 +101,7 @@ const SHOP_UPGRADES = {
   decor:   { name: 'Cozy Decor',      cost: 250, desc: 'Plants & cushions. Customers are 25% more patient.' },
   tipjar:  { name: 'Tip Jar',         cost: 120, desc: '+15% chance to receive a tip.' },
   sign:    { name: 'Chalkboard Sign', cost: 300, desc: 'More foot traffic: customers arrive 20% faster.' },
-  bench:   { name: 'Waiting Bench',   cost: 200, desc: 'People waiting in line lose patience 35% slower.' },
+  bench:   { name: 'Window Bar Stools', cost: 200, desc: 'More seats at the window bar: people waiting in line lose patience 35% slower.' },
 };
 
 const DAY_LENGTH = 150;   // seconds the shop is open each day

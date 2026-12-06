@@ -980,14 +980,15 @@ const Game = {
   },
 
   renderDecor() {
+    // the plant stands on the floor between the stool and the island (on the window bar in the holiday, where the stove takes that spot);
+    // the chalkboard stands outside on the pavement, seen through the door glass; extra stools need no sprite
     const pos = {
-      decor:  { left: 6,   top: 420, w: 130, h: 236, e: '🪴' },   // floor, under the window ledge
+      decor:  Holiday.on ? { left: 196, top: 252, w: 50, h: 100, e: '🪴' } : { left: 330, top: 436, w: 80, h: 160, e: '🪴' },
       tipjar: { left: 474, top: 352, w: 82,  h: 114, e: '🫙' },   // left end of the island top
-      sign:   { left: 300, top: 488, w: 118, h: 160, e: '🪧' },   // floor, beside the island
-      bench:  { left: 120, top: 560, w: 200, h: 96,  e: '🪑' },   // floor, in front of the stool
+      sign:   { left: 548, top: 302, w: 52, h: 64, e: '🪧' },
     };
     $$('#counter-items .decor').forEach(el => el.remove());
-    $('#decor-layer').innerHTML = Object.keys(SHOP_UPGRADES).filter(k => this.s.upgrades[k]).map(k => {
+    $('#decor-layer').innerHTML = Object.keys(SHOP_UPGRADES).filter(k => this.s.upgrades[k] && pos[k]).map(k => {
       const p = pos[k];
       const layered = k === 'tipjar' && Art.has('decor/tipjar_money');
       const inner = layered
@@ -1182,7 +1183,7 @@ const Game = {
       return `<div class="row parch"><div class="r-art">${Art.equipment(k)}</div><div class="r-main"><div class="r-title">${d.name}${ss.unlocked && !d.passive ? ` (Lvl ${ss.level})` : ''}${pips}</div><div class="r-sub">${sub}</div></div><div class="r-side">${btn}</div></div>`;
     }).join('');
     const up = Object.entries(SHOP_UPGRADES).map(([k, u]) => `
-      <div class="row parch"><div class="r-art">${Art.img(`decor/${k}`, Art.badge({ decor: '🪴', tipjar: '🫙', sign: '🪧', bench: '🪑' }[k]))}</div>
+      <div class="row parch"><div class="r-art">${k === 'bench' ? Art.badge('🪑') : Art.img(`decor/${k}`, Art.badge({ decor: '🪴', tipjar: '🫙', sign: '🪧' }[k]))}</div>
       <div class="r-main"><div class="r-title">${u.name}</div><div class="r-sub">${u.desc}</div></div>
       <div class="r-side">${this.s.upgrades[k] ? '<button class="btn ghost" disabled>Owned</button>' : `<button class="btn" data-shopup="${k}">Buy (${fmt(u.cost)})</button>`}</div></div>`).join('');
     return `<div class="shelf"><div class="shop-note" style="margin-top:0">Upgrade your craft. Every machine brings you closer to five stars.</div><div class="shelf-title">Equipment</div>${st}<div class="shelf-title">Shop Improvements</div>${up}</div>`;
