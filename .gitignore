@@ -7,3 +7,6 @@ __pycache__/
 
 .vercel
 .env*
+
+# holiday music: licensed for use in the game, not for redistribution (deployed, not committed)
+assets/audio/xmas/

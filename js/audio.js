@@ -45,6 +45,50 @@ const Sound = {
       this.loops[k] = { src, g };
     }
     this.applyMusic();
+    this.season();
+  },
+
+  // ---------------- holiday music: a streamed, crossfading playlist in place of the café loop ----------------
+  // Choir on the title screen (Sacré-Cœur in view); soft, warm tracks through the afternoon; the sparkly
+  // one once it is dark. Streamed through <audio> rather than decoded whole, so phones stay light.
+  // The files are licensed for use in the game but not for redistribution, so they are not in the public
+  // repository; if they are missing the café loop simply carries on.
+  XMAS: { title: ['title_choir'], day: ['day_jingles', 'day_bells', 'day_elves'], night: ['night_christmas', 'day_bells'] },
+  xmas: null, place: 'title',
+  setPlace(p) { if (this.place === p) return; this.place = p; if (this.xmas) this.nextTrack(2.5); },
+  season() {
+    if (!this.ctx) return;
+    const want = typeof Holiday !== 'undefined' && Holiday.on && !this.xmasBroken;
+    const loop = this.loops.music, t = this.ctx.currentTime;
+    if (want && !this.xmas) { this.xmas = { cur: null, last: null }; this.nextTrack(1.5); }
+    if (!want && this.xmas) { this.fadeOut(this.xmas.cur, 2); this.xmas = null; }
+    if (loop) { loop.g.gain.cancelScheduledValues(t); loop.g.gain.setTargetAtTime(want ? 0 : 0.42, t, 0.6); }
+  },
+  pool() {
+    const night = typeof Holiday !== 'undefined' && Holiday.n > .5;
+    return this.XMAS[this.place === 'title' ? 'title' : night ? 'night' : 'day'];
+  },
+  nextTrack(fade = 4) {
+    const x = this.xmas; if (!x) return;
+    const pool = this.pool();
+    const name = pool.length > 1 ? pool.filter(n => n !== x.last)[Math.floor(Math.random() * (pool.length - 1))] : pool[0];
+    if (x.cur && x.cur.name === name) return;
+    const el = new Audio(`assets/audio/xmas/${name}.mp3`); el.preload = 'auto'; el.crossOrigin = 'anonymous';
+    const g = this.ctx.createGain(); g.gain.value = 0;
+    this.ctx.createMediaElementSource(el).connect(g).connect(this.musicBus);
+    const tr = { name, el, g, fading: false };
+    el.addEventListener('error', () => { if (this.xmas && this.xmas.cur === tr) { this.xmasBroken = true; this.xmas = null; this.season(); } });
+    // start the next one a few seconds before this one ends, so they overlap
+    el.addEventListener('timeupdate', () => { if (!tr.fading && this.xmas && this.xmas.cur === tr && el.duration && el.duration - el.currentTime < 5) this.nextTrack(4); });
+    el.addEventListener('ended', () => { if (this.xmas && this.xmas.cur === tr) this.nextTrack(.5); });
+    el.play().then(() => { const t = this.ctx.currentTime; g.gain.setTargetAtTime(0.9, t, fade / 3); }).catch(() => {});
+    this.fadeOut(x.cur, fade);
+    x.last = name; x.cur = tr;
+  },
+  fadeOut(tr, secs) {
+    if (!tr || tr.fading) return; tr.fading = true;
+    const t = this.ctx.currentTime; tr.g.gain.cancelScheduledValues(t); tr.g.gain.setTargetAtTime(0, t, secs / 3);
+    setTimeout(() => { tr.el.pause(); tr.el.removeAttribute('src'); tr.el.load(); }, secs * 1000 + 600);
   },
 
   // fade music in/out; `duck` lowers it (paused, menus)

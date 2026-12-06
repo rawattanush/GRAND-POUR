@@ -50,6 +50,16 @@ With **recipe hints** on (the default), the ticket lists what's missing, and the
 | Iced Coffee | $3.75 | Iced cup | Drip coffee, ice | Grinder, Drip Brewer, Ice Maker |
 | Iced Latte | $5.00 | Iced cup | Espresso shot, cold milk, ice | Grinder, Espresso Machine, Ice Maker |
 
+### Holiday specials (holiday season only)
+
+| Drink | Price | Cup | In the cup | Machines |
+|---|---|---|---|---|
+| Café Viennois | $5.50 | Mug | 2× espresso shot, chocolate, milk foam | Grinder, Espresso Machine, Syrup Pumps, Milk Frother |
+| Chocolat Chaud | $4.75 | Mug | Chocolate, steamed milk, milk foam | Syrup Pumps, Milk Steamer, Milk Frother |
+| Iced Gingerbread Latte | $5.75 | Iced cup | Espresso shot, gingerbread syrup, cold milk, ice | Grinder, Espresso Machine, Syrup Pumps, Ice Maker |
+
+During the season about a third of customers ask for a special (once you have the machines for one), and Gingerbread Syrup appears on the condiment rail and in the inventory.
+
 Customers only order drinks your machines can make.
 
 ## Machines
@@ -156,6 +166,10 @@ The closing screen shows:
 - **Who stopped by:** each customer type and how many came.
 
 From here you can go to the shop to restock and upgrade, see the full stats, or open the next day (Enter).
+
+## Holiday season
+
+From 1 to 25 December (or whenever it's set to On in Shop › Stats or with the Noël button on the title screen) the café is decorated for Christmas. Each shop day runs from 3 pm to 11 pm on the café clock: the light goes from a winter afternoon through dusk to night while you work, without making the day any longer. Snow falls outside the windows, the wood stove flickers and the fairy lights twinkle. On the title screen the street is lit for the time on your own clock. Some customers have holiday lines, and after dark they say bonsoir.
 
 ## Settings and saving
 

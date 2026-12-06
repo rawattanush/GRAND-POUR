@@ -11,6 +11,7 @@ The Grand Pour is a static site: one HTML page, one stylesheet, four scripts and
 | `js/data.js` | Pure data and small helpers: `INGREDIENTS`, `PREP`, `ADDONS`, `STATIONS`, `DRINKS`, `CUSTOMERS`, `SHOP_UPGRADES`, `CUSTOMER_LINES`, constants (`DAY_LENGTH`, `RENT`, `MAX_STATION_LEVEL`), `stationTime()`, `upgradeCost()`, `lineFor()` |
 | `js/assets.js` | `ASSET_MANIFEST` / `AUDIO_MANIFEST` and the `Art` helper (`Art.img`, `Art.drink`, `Art.customer`, `Art.equipment` and so on), with emoji fallbacks if an image is missing |
 | `js/audio.js` | `Sound`: loads the clips, plays effects, runs the music, and handles the sound modes |
+| `js/holiday.js` | `Holiday`: the season (auto 1–25 Dec / on / off, kept in `localStorage`), the Christmas background layers and their afternoon → dusk → night crossfade (`scene(t)` from the shop clock, `titleClock()` from the real one), snow (`Snow`), frost, twinkle glints over the painted bulbs (`BULBS`), holiday dialogue |
 | `js/game.js` | `Game`: state, the loop, all rendering and all rules |
 
 Scripts load in that order and share globals.
@@ -89,6 +90,10 @@ Clicks are wired once in `bind()`, and by delegation for re-rendered lists.
 | First-shift tutorial | `startTutorial()`, `tutSteps()`, `tutUpdate()`, `endTutorial()` |
 | Title and walk-in | `titleDecor()`, `enterShop()` |
 | Phones | `fit()`, `goLandscape()`, the portrait check in `boot()` and `start()` |
+
+## The holiday season
+
+`Holiday.on` gates everything seasonal. Drinks, add-ons and ingredients marked `holiday: true` in `data.js` are filtered through `inSeason()` in `game.js`, so they only show and only get ordered while the season is on. The café and storefront layers are built once, on first use, and crossfade through CSS variables `--dusk` and `--night`. Snow behind the café glass is masked with `assets/bg/shop_xmas_outside_mask.png`. The holiday music (`assets/audio/xmas/`) streams through `<audio>` elements into the music bus as a crossfading playlist. Those files are licensed for use in the game but not for redistribution, so they are git-ignored and added at deploy time. Without them, the normal café loop plays.
 
 ## The tutorial
 

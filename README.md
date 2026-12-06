@@ -32,6 +32,7 @@ Not sure what goes in a drink? The **Recipe Book** (top right) lists every one.
 - Shop cabinet for inventory, upgrades, menu and prices, customers and stats
 - Recipe hints you can turn off, music and sound, and automatic saving in the browser
 - Works on desktop and on phones held sideways
+- Holiday season, 1–25 December: the café and the storefront dress for Christmas, snow falls outside, the café stays open into the evening (afternoon light fades to dusk, then night, over each shop day), the title street follows your own clock, three holiday drinks join the menu, and holiday music plays. Turn it on, off or leave it on Auto from the title screen or Shop › Stats.
 
 ## Controls
 
@@ -76,7 +77,8 @@ index.html          the page: scene, HUD, workbench, overlays
 css/style.css       all styling and animation
 js/data.js          drinks, ingredients, machines, customers, dialogue, prices
 js/assets.js        art and audio manifest, image helpers
-js/audio.js         music and sound effects
+js/audio.js         music and sound effects, holiday playlist
+js/holiday.js       holiday season: Christmas scenery, day-to-night light, snow, twinkles
 js/game.js          game loop, customers, brewing, shop, day cycle, tutorial
 assets/             backgrounds, characters, machines, UI pieces, audio
 docs/               guides and the README gif

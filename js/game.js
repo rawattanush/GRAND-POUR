@@ -22,7 +22,11 @@ const RIG_POS = {                              // staggered front/back so they c
 };
 // what each cup-content needs unlocked
 const NEEDS = { shot: 'espresso', hotwater: 'kettle', steamed: 'steamer', foam: 'frother', brewed: 'drip', ice: 'icemaker',
-                vanilla: 'pump', caramel: 'pump', chocolate: 'pump', coldmilk: null };
+                vanilla: 'pump', caramel: 'pump', chocolate: 'pump', gingerbread: 'pump', coldmilk: null };
+// holiday specials (and their syrup) only show while the holiday season is on
+const inSeason = o => !o.holiday || Holiday.on;
+// 'Espresso Shot + Espresso Shot' reads better as '2× Espresso Shot'
+const recipeText = contents => [...new Set(contents)].map(k => { const n = contents.filter(c => c === k).length; return (n > 1 ? n + '× ' : '') + nameOf(k); }).join(' + ');
 const TIP_JAR_FULL = 15;                            // $ of tips in one day that fill the jar to the brim
 const aN = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 const nameOf = k => (PREP[k] && PREP[k].name) || (ADDONS[k] && ADDONS[k].name) || (INGREDIENTS[k] && INGREDIENTS[k].name) || k;
@@ -88,6 +92,11 @@ const Game = {
     document.documentElement.classList.toggle('touch', matchMedia('(pointer: coarse)').matches);
     await Promise.all([Art.preload(p => $('#loading-bar').style.width = (p * 100) + '%'), Sound.preload()]);
     this.applyStaticArt();
+    Holiday.init();
+    const holBtn = () => $('#btn-holiday-title').textContent = 'Noël: ' + { auto: 'Auto', on: 'On', off: 'Off' }[Holiday.pref()];
+    holBtn();
+    $('#btn-holiday-title').onclick = () => { Sound.unlock(); Sound.play('click'); Holiday.cycle(); this.onHoliday(); };
+    this.onHoliday = () => { holBtn(); if (this.s && this.loopStarted) { this.renderAll(); } };
     $('#loading').classList.add('hidden');
     $('#title-buttons').classList.remove('hidden');
     $('#btn-continue').classList.toggle('hidden', !this.hasSave());
@@ -176,6 +185,7 @@ const Game = {
   start() {
     Sound.unlock();
     $('#title-screen').classList.add('hidden');
+    Sound.setPlace('cafe');
     this.jobs = {};
     if (!this.s.goal || this.s.goal.day !== this.s.day) this.s.goal = this.newGoal();
     this.renderAll();
@@ -300,7 +310,7 @@ const Game = {
 
   // ---------------- CUSTOMERS ----------------
   availableDrinks() {
-    return Object.keys(DRINKS).filter(k => DRINKS[k].contents.every(c => !NEEDS[c] || this.s.stations[NEEDS[c]].unlocked));
+    return Object.keys(DRINKS).filter(k => inSeason(DRINKS[k]) && DRINKS[k].contents.every(c => !NEEDS[c] || this.s.stations[NEEDS[c]].unlocked));
   },
 
   spawnCustomer() {
@@ -312,9 +322,10 @@ const Game = {
     const ct = CUSTOMERS[type];
     const avail = this.availableDrinks();
     const favs = ct.favs.filter(f => avail.includes(f));
-    const order = favs.length && Math.random() < 0.75 ? pick(favs) : pick(avail);
+    const specials = avail.filter(k => DRINKS[k].holiday);
+    const order = specials.length && Math.random() < 0.35 ? pick(specials) : favs.length && Math.random() < 0.75 ? pick(favs) : pick(avail);
     const max = ct.patience * (s.upgrades.decor ? 1.25 : 1);
-    const c = { id: this.nextId++, type, variant: pick(ct.variants || ['m']), order, quoted: s.prices[order], patience: max, max, mood: 'neutral', line: lineFor(type, 'greet') };
+    const c = { id: this.nextId++, type, variant: pick(ct.variants || ['m']), order, quoted: s.prices[order], patience: max, max, mood: 'neutral', line: Holiday.line(type) || Holiday.evening(lineFor(type, 'greet')) };
 
     if (!s.discovered[type]) { s.discovered[type] = true; (s.today.newFaces || (s.today.newFaces = [])).push(type); if (ct.special) this.toast(`${aN(ct.name).replace(/^a/, 'A')} just walked in! ✨`, 'good'); }
     Sound.play('bell');
@@ -504,7 +515,11 @@ const Game = {
       return `<div class="chip ${n ? '' : 'empty'} ${flashKey === k ? 'flash' : ''} ${n && missing.includes(k) ? 'needed' : ''}" data-prep="${k}" title="${PREP[k].name}">
         <span class="c-count tag-paper">${n}</span><div class="c-art">${Art.prep(k)}</div><div class="c-name">${SHORT[k]}</div></div>`;
     }).join('');
-    const addHTML = Object.entries(ADDONS).map(([k, a]) => {
+    // a seasonal syrup stays on the rail while someone in the queue still wants it
+    const addons = Object.entries(ADDONS).filter(([k, a]) => inSeason(a) || this.s.queue.some(c => DRINKS[c.order].contents.includes(k)));
+    $('#addgrid').style.gridTemplateColumns = `repeat(${2 + prepKeys.length + addons.length}, 1fr)`;
+    $('#addgrid').classList.toggle('wide', 2 + prepKeys.length + addons.length > 12);
+    const addHTML = addons.map(([k, a]) => {
       const locked = a.requires && !this.s.stations[a.requires].unlocked;
       const [ing, amt] = Object.entries(a.uses)[0];
       const left = Math.floor(this.s.inv[ing] / amt);
@@ -1061,6 +1076,7 @@ const Game = {
   updateLive() {
     const s = this.s;
     $('#hud-dial').style.setProperty('--p', Math.min(1, s.dayTime / DAY_LENGTH).toFixed(4));
+    Holiday.scene(s.dayTime / DAY_LENGTH);
     const left = Math.max(0, Math.ceil(DAY_LENGTH - s.dayTime));
     const tl = s.open ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : 'Closing up';
     if (this._tl !== tl) { this._tl = tl; $('#hud-time').textContent = tl; $('.clock').classList.toggle('closing', !s.open || left <= 20); }
@@ -1131,7 +1147,7 @@ const Game = {
   refreshShop() { const t = $('#modal-tabs').dataset.tab; const sc = $('#modal-body').scrollTop; this.openShop(t); $('#modal-body').scrollTop = sc; this.renderHUD(); },
 
   tab_inventory() {
-    return `<div class="inv-grid">${Object.entries(INGREDIENTS).map(([k, i]) => {
+    return `<div class="inv-grid">${Object.entries(INGREDIENTS).filter(([, i]) => inSeason(i)).map(([k, i]) => {
       const low = this.s.inv[k] < i.pack * 0.4;
       return `<div class="inv-card parch framed">
         <h4>${i.name}</h4><div class="i-art">${Art.ingredient(k)}</div>
@@ -1180,13 +1196,13 @@ const Game = {
 
   tab_menu() {
     const avail = this.availableDrinks();
-    return `<div class="shelf">${Object.entries(DRINKS).map(([k, d]) => {
+    return `<div class="shelf">${Object.entries(DRINKS).filter(([, d]) => inSeason(d)).map(([k, d]) => {
       const p = this.s.prices[k], ok = avail.includes(k);
       const maxS = Math.max(...Object.values(CUSTOMERS).filter(c => !c.special).map(c => c.sens));
       const high = p > d.price * maxS;
       return `<div class="row parch" style="${ok ? '' : 'opacity:.55'}"><div class="r-art">${Art.drink(k)}</div>
-        <div class="r-main"><div class="r-title">${d.name}${ok ? '' : ' <small class="r-locked">· locked</small>'}</div>
-        <div class="r-sub">${d.contents.map(nameOf).join(' + ')} in a ${d.cup === 'cup' ? 'ceramic' : 'iced'} cup · fair price ${fmt(d.price)}</div></div>
+        <div class="r-main"><div class="r-title">${d.name}${d.holiday ? ' <small class="r-holiday">· holiday special</small>' : ''}${ok ? '' : ' <small class="r-locked">· locked</small>'}</div>
+        <div class="r-sub">${recipeText(d.contents)} in a ${d.cup === 'cup' ? 'ceramic' : 'iced'} cup · fair price ${fmt(d.price)}</div></div>
         <div class="r-side price-ctl"><button class="btn small" data-price="${k}" data-d="-0.25">−</button><b class="${high ? 'high' : ''}" title="${high ? 'Regular customers will refuse this price' : ''}">${fmt(p)}</b><button class="btn small" data-price="${k}" data-d="0.25">+</button></div></div>`;
     }).join('')}<div class="shop-note">Higher prices = more money per cup, but price-sensitive customers will walk away. Tourists & celebrities pay the most.</div></div>`;
   },
@@ -1217,6 +1233,7 @@ const Game = {
         <button class="btn" id="st-save">Save</button><button class="btn" id="st-load">Load</button>
         <button class="btn ghost" id="st-hints">Recipe hints: ${this.s.hints ? 'On' : 'Off'}</button>
         <button class="btn ghost" id="st-tutorial">Replay tutorial</button>
+        <button class="btn ghost" id="st-holiday">Holiday season: ${Holiday.label()}</button>
         <button class="btn danger" id="st-reset">New Game</button>
       </div>`;
   },
@@ -1227,6 +1244,7 @@ const Game = {
       this.s.hints = !this.s.hints; Sound.play('click'); this.refreshShop();
       this.renderTray(); this.renderStations(); this.renderTicket(); this.save(true);
     };
+    $('#st-holiday').onclick = () => { Sound.play('click'); Holiday.cycle(); this.onHoliday(); this.refreshShop(); };
     $('#st-tutorial').onclick = () => { this.s.tutorialDone = false; this.fromSummary = false; this.closeModal(); setTimeout(() => this.startTutorial(), 250); };
     $('#st-reset').onclick = () => { if (confirm('Erase your shop and start over?')) { localStorage.removeItem(SAVE_KEY); this.s = this.fresh(); this.jobs = {}; this.closeModal(); } };
   },
@@ -1237,14 +1255,14 @@ const Game = {
       const ok = avail.includes(k);
       const missing = [...new Set(d.contents.map(c => NEEDS[c]).filter(n => n && !this.s.stations[n].unlocked))].map(n => STATIONS[n].name);
       return `<div class="recipe ${ok ? '' : 'locked'}"><div class="rc-art">${Art.drink(k)}</div><div>
-        <h4>${d.name} <small>${fmt(this.s.prices[k])}</small></h4>
-        <div class="rc-steps"><b>${d.cup === 'cup' ? 'Mug' : 'Iced cup'}</b> + ${d.contents.map(nameOf).join(' + ')}</div>
+        <h4>${d.name} <small>${fmt(this.s.prices[k])}</small>${d.holiday ? '<em class="rc-holiday">Noël</em>' : ''}</h4>
+        <div class="rc-steps"><b>${d.cup === 'cup' ? 'Mug' : 'Iced cup'}</b> + ${recipeText(d.contents)}</div>
         ${ok ? '' : `<div class="rc-lock">needs the ${missing.join(' & ')}</div>`}</div></div>`;
     };
-    const all = Object.entries(DRINKS);
-    const body = `<div class="recipe-book">
-      <div class="rb-page">${all.slice(0, 6).map(card).join('')}</div>
-      <div class="rb-page">${all.slice(6).map(card).join('')}
+    const all = Object.entries(DRINKS).filter(([, d]) => inSeason(d)), half = Math.ceil(all.length / 2);
+    const body = `<div class="recipe-book${all.length > 12 ? ' tight' : ''}">
+      <div class="rb-page">${all.slice(0, half).map(card).join('')}</div>
+      <div class="rb-page">${all.slice(half).map(card).join('')}
         <div class="rb-note">An espresso shot takes two stops: the <b>grinder</b> (beans → ground coffee), then the <b>espresso machine</b>. The order things go in the cup doesn't matter.</div></div>
     </div>`;
     this.openModal('Recipe Book', null, body);

@@ -1086,3 +1086,72 @@ html.touch .tut-card h4 { font-size: 38px; }
 html.touch .tut-card p { font-size: 31px; }
 html.touch .tut-skip { font-size: 22px; padding: 10px 0; }
 html.touch #tut-next { font-size: 26px; padding: 10px 26px; }
+
+/* ============================================================================
+   Holiday season: the painted Christmas café and storefront, afternoon → dusk → night,
+   snow behind the glass, a flickering stove and twinkling fairy lights
+   ============================================================================ */
+#scene { --dusk: 0; --night: 0; }
+.scene-grade { position: absolute; inset: 0; background: center top / cover no-repeat; pointer-events: none; transition: opacity 1.2s linear; }
+#scene-xday { background-image: url('../assets/bg/shop_xmas.jpg'); }
+#scene-dusk { background-image: url('../assets/bg/shop_xmas_dusk.jpg'); opacity: var(--dusk); }
+#scene-night { background-image: url('../assets/bg/shop_xmas_night.jpg'); opacity: var(--night); }
+.outside-only { position: absolute; left: 0; top: 0; width: 1600px; height: 679px; pointer-events: none;
+  -webkit-mask: url('../assets/bg/shop_xmas_outside_mask.png') 0 0 / 1600px 679px no-repeat; mask: url('../assets/bg/shop_xmas_outside_mask.png') 0 0 / 1600px 679px no-repeat; }
+#scene-frost { opacity: calc(.45 + .3 * var(--night)); }
+/* the hanging lamp by the right window, breathing a little once it is dark */
+#lamp-pool { position: absolute; left: 1339px; top: 100px; width: 560px; height: 560px; margin: -224px 0 0 -280px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #ffd58a55 0%, #ffb65a22 32%, #0000 66%); mix-blend-mode: screen; opacity: var(--night); transition: opacity 1.2s linear;
+  animation: pool 5s ease-in-out infinite; }
+@keyframes pool { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.04); } 60% { transform: scale(.98); } }
+/* the wood stove: firelight that never quite holds still */
+#stove-fire { position: absolute; left: 410px; top: 432px; width: 300px; height: 260px; margin: -130px 0 0 -150px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, #ffb04a88 0%, #ff8a3033 35%, #0000 68%); mix-blend-mode: screen;
+  opacity: calc(.35 + .65 * var(--night)); animation: fire 1.9s steps(1) infinite, fireSway 3.3s ease-in-out infinite; }
+@keyframes fire { 0% { filter: brightness(1); } 13% { filter: brightness(1.25); } 27% { filter: brightness(.85); } 41% { filter: brightness(1.12); } 58% { filter: brightness(.94); } 72% { filter: brightness(1.3); } 86% { filter: brightness(.9); } }
+@keyframes fireSway { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.06, .96) translateY(-3px); } }
+html.holiday #sunlight { opacity: calc(1 - .55 * var(--dusk) - .45 * var(--night)); transition: opacity 1.2s linear; }
+/* people and things in the room pick up the lamplight as the evening comes on */
+html.holiday :is(#customer-layer, #counter-front, #rigs, #counter-items, #decor-layer, #open-sign, #goal-board) {
+  filter: brightness(calc(1 - .05 * var(--dusk) - .17 * var(--night))) sepia(calc(.05 * var(--dusk) + .16 * var(--night))); transition: filter 1.2s linear; }
+#night-vignette { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: var(--night); transition: opacity 1.2s linear;
+  background: radial-gradient(ellipse 75% 85% at 58% 42%, #0000 55%, #0d0712 100%); mix-blend-mode: multiply; }
+
+/* twinkle glints over the painted fairy lights */
+.tw { position: absolute; left: 0; top: 0; width: 1600px; height: 679px; pointer-events: none; }
+#xmas-street-twinkle { width: 3168px; height: 1344px; }
+.tw i { position: absolute; width: calc(16px * var(--s)); height: calc(16px * var(--s)); transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 0%, #ffe3a0bb 18%, #ffcf6a33 45%, #0000 70%); mix-blend-mode: screen;
+  opacity: 0; animation: glint var(--tw) ease-in-out infinite; }
+@keyframes glint { 0%, 100% { opacity: 0; } 40% { opacity: 0; } 55% { opacity: var(--gl, .9); } 70% { opacity: .15; } }
+#scene .tw { --gl: calc(.35 + .6 * var(--night)); }
+#title-screen .tw { --gl: calc(.35 + .6 * var(--night)); }
+
+/* the storefront: evening light follows the player's own clock */
+#title-screen { --dusk: 0; --night: 0; }
+.street-grade { left: 0; top: 0; width: 3168px; height: 1344px; pointer-events: none; transition: opacity 4s linear; }
+#street-dusk { opacity: var(--dusk); }
+#street-night { opacity: var(--night); }
+html:not(.holiday) :is(.street-grade, .tw, #title-snow, #scene-snow, #scene-frost, #lamp-pool, #stove-fire, .scene-grade, #night-vignette) { display: none; }
+#title-snow { left: 0; top: 0; width: 1600px; height: 900px; pointer-events: none; }
+html.holiday .motes, html.holiday #leaves { display: none; }
+html.holiday .glint { opacity: calc(1 - .75 * var(--night)); }
+html.holiday .lamp-glow::after { content: ''; position: absolute; inset: -20%; border-radius: 50%; background: radial-gradient(circle, #ffd27a99 0%, #ffb85a33 30%, #0000 62%); opacity: var(--night); }
+html.holiday .street-light::after { content: ''; position: absolute; inset: 0; opacity: var(--night); transition: opacity 4s linear;
+  background: radial-gradient(ellipse at 50% 45%, #0000 48%, #04071699 100%); }
+.title-corner.holiday-btn { left: 236px; }
+.r-holiday { font: 18px var(--font-hand); color: #9c2430; }
+.rc-holiday { margin-left: 8px; padding: 1px 8px; border-radius: 3px; font: 700 12px var(--font-body); letter-spacing: 1px; text-transform: uppercase; font-style: normal;
+  color: #fff3dc; background: linear-gradient(#b23a3a, #7c1d22); box-shadow: 0 1px 0 #0004; vertical-align: 3px; }
+.recipe-book.tight .rb-page { padding-top: 10px; padding-bottom: 10px; gap: 0; }
+.recipe-book.tight .recipe { padding: 2px 0; gap: 12px; }
+.recipe-book.tight .rc-art { width: 54px; height: 54px; }
+.recipe-book.tight .recipe h4 { font-size: 19px; }
+.recipe-book.tight .rc-steps { font-size: 16px; }
+.recipe-book.tight .rc-lock { font-size: 14px; }
+.recipe-book.tight .rb-note { padding: 6px 10px; font-size: 15px; }
+/* at night the painted lettering on the dark fascia catches the lamplight */
+html.holiday .fascia-name span { color: color-mix(in srgb, #4b3d3c, #f3e3c0 calc(var(--night) * 78%));
+  text-shadow: 0 2px 0 #f6ead499, 0 0 calc(var(--night) * 26px) #ffcf7a66; transition: color 4s linear; }
+/* thirteen slots on the rail in the holiday season: a little less room per name plate */
+#addgrid.wide .chip .c-name { font-size: 10.5px; letter-spacing: -.1px; }

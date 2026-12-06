@@ -13,6 +13,7 @@ const INGREDIENTS = {
   chocolate: { name: 'Chocolate Syrup', unit: 'ml',  start: 250,  pack: 250,  cost: 6.0,  emoji: '🍫' },
   cup:       { name: 'Ceramic Cups',    unit: 'pcs', start: 40,   pack: 25,   cost: 2.5,  emoji: '☕' },
   icedcup:   { name: 'Iced Cups',       unit: 'pcs', start: 15,   pack: 25,   cost: 3.0,  emoji: '🥤' },
+  gingerbread: { name: 'Gingerbread Syrup', unit: 'ml', start: 250, pack: 250, cost: 6.5, emoji: '🍪', holiday: true },
 };
 
 // Intermediate products that stations make and that sit on the prep tray.
@@ -32,6 +33,7 @@ const ADDONS = {
   vanilla:   { name: 'Vanilla',     uses: { vanilla: 30 },   layer: '#e8c77a', requires: 'pump' },
   caramel:   { name: 'Caramel',     uses: { caramel: 30 },   layer: '#c4782a', requires: 'pump' },
   chocolate: { name: 'Chocolate',   uses: { chocolate: 30 }, layer: '#4a2412', requires: 'pump' },
+  gingerbread: { name: 'Gingerbread', uses: { gingerbread: 30 }, layer: '#9a4a22', requires: 'pump', holiday: true },
 };
 
 // Stations (equipment). Click to run: consumes inputs, after `time` seconds produces output on the tray.
@@ -63,6 +65,10 @@ const DRINKS = {
   filter:     { name: 'Filter Coffee',     price: 2.50, cup: 'cup',     contents: ['brewed'] },
   icedcoffee: { name: 'Iced Coffee',       price: 3.75, cup: 'icedcup', contents: ['brewed', 'ice'] },
   icedlatte:  { name: 'Iced Latte',        price: 5.00, cup: 'icedcup', contents: ['shot', 'coldmilk', 'ice'] },
+  // holiday specials: on the menu only during the holiday season
+  viennois:   { name: 'Café Viennois',     price: 5.50, cup: 'cup',     contents: ['shot', 'shot', 'chocolate', 'foam'], holiday: true },
+  chocolat:   { name: 'Chocolat Chaud',    price: 4.75, cup: 'cup',     contents: ['chocolate', 'steamed', 'foam'], holiday: true },
+  icedginger: { name: 'Iced Gingerbread Latte', price: 5.75, cup: 'icedcup', contents: ['shot', 'gingerbread', 'coldmilk', 'ice'], holiday: true },
 };
 
 // Customer types. patience = seconds; sens = how much above base price they'll still pay (1.2 = +20%).
