@@ -1155,3 +1155,17 @@ html.holiday .fascia-name span { color: color-mix(in srgb, #4b3d3c, #f3e3c0 calc
   text-shadow: 0 2px 0 #f6ead499, 0 0 calc(var(--night) * 26px) #ffcf7a66; transition: color 4s linear; }
 /* thirteen slots on the rail in the holiday season: a little less room per name plate */
 #addgrid.wide .chip .c-name { font-size: 10.5px; letter-spacing: -.1px; }
+
+/* holiday: the menu board on the pavement is the garland chalkboard, on its own legs */
+html.holiday .aframe { left: 1118px; top: 276px; width: 476px; height: 436px; background: url('../assets/ui/xmas_board.png') 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 14px 14px #0008) brightness(calc(1 - .18 * var(--night))); }
+html.holiday .aframe .leg { display: none; }
+html.holiday .aframe::after { left: 30px; right: 30px; bottom: -8px; height: 26px; }
+html.holiday .chalkboard { position: absolute; left: 14%; right: 14%; top: 12.5%; height: 55%; padding: 0; background: none; border: 0; box-shadow: none;
+  display: flex; flex-direction: column; justify-content: center; }
+html.holiday .chalk-title { font-size: 40px; }
+html.holiday .chalk-item { padding-top: 2px; padding-bottom: 2px; }
+/* four lines on the board (with Continue): the doodle steps aside */
+html.holiday .chalkboard:has(#btn-continue:not(.hidden)) .chalk-doodle { display: none; }
+#board-twinkle { width: 100%; height: 100%; z-index: 1; }
+html:not(.holiday) #board-twinkle { display: none; }
