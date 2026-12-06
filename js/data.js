@@ -171,4 +171,4 @@ const CUSTOMER_LINES = {
     refuse: ["Chéri, even I know when I'm being overcharged. Pass."],
   },
 };
-const lineFor = (type, kind) => pick((CUSTOMER_LINES[type] || CUSTOMER_LINES.student)[kind] || CUSTOMER_LINES.student[kind]);
+const lineFor = (type, kind) => (typeof Holiday !== 'undefined' && Holiday.lines(type, kind)) || pick((CUSTOMER_LINES[type] || CUSTOMER_LINES.student)[kind] || CUSTOMER_LINES.student[kind]);

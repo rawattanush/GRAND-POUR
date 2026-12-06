@@ -505,7 +505,7 @@ button.tag-paper:hover { background: #fff; }
 @keyframes mote { 10% { opacity: .7; } 90% { opacity: .5; } 100% { opacity: 0; transform: translate(60px, -160px); } }
 
 /* A-frame chalkboard standing on the pavement */
-.aframe { left: 1214px; top: 330px; width: 356px; transform-origin: 50% 100%; animation: aframeIn .9s cubic-bezier(.2, 1.3, .4, 1) both .2s; }
+.aframe { left: 1232px; top: 406px; width: 356px; transform-origin: 50% 100%; animation: aframeIn .9s cubic-bezier(.2, 1.3, .4, 1) both .2s; }
 @keyframes aframeIn { from { transform: translateY(40px) rotate(3deg); opacity: 0; } }
 .aframe .leg { position: absolute; bottom: -78px; width: 16px; height: 96px; border-radius: 3px; z-index: -1;
   background: linear-gradient(90deg, #4a2c18, #7b4b2b 45%, #4a2c18); box-shadow: 0 6px 8px #0007; }
@@ -1157,15 +1157,33 @@ html.holiday .fascia-name span { color: color-mix(in srgb, #4b3d3c, #f3e3c0 calc
 #addgrid.wide .chip .c-name { font-size: 10.5px; letter-spacing: -.1px; }
 
 /* holiday: the menu board on the pavement is the garland chalkboard, on its own legs */
-html.holiday .aframe { left: 1118px; top: 276px; width: 476px; height: 436px; background: url('../assets/ui/xmas_board.png') 0 0 / 100% 100% no-repeat;
+html.holiday .aframe { left: 1232px; top: 452px; width: 356px; height: 326px; background: url('../assets/ui/xmas_board.png') 0 0 / 100% 100% no-repeat;
   filter: drop-shadow(0 14px 14px #0008) brightness(calc(1 - .18 * var(--night))); }
 html.holiday .aframe .leg { display: none; }
 html.holiday .aframe::after { left: 30px; right: 30px; bottom: -8px; height: 26px; }
 html.holiday .chalkboard { position: absolute; left: 14%; right: 14%; top: 12.5%; height: 55%; padding: 0; background: none; border: 0; box-shadow: none;
   display: flex; flex-direction: column; justify-content: center; }
-html.holiday .chalk-title { font-size: 40px; }
-html.holiday .chalk-item { padding-top: 2px; padding-bottom: 2px; }
+html.holiday .chalk-title { font-size: 30px; }
+html.holiday .chalk-title::after { width: 140px; margin: 0 auto 4px; }
+html.holiday .chalk-item { font-size: 25px; padding-top: 1px; padding-bottom: 1px; }
 /* four lines on the board (with Continue): the doodle steps aside */
 html.holiday .chalkboard:has(#btn-continue:not(.hidden)) .chalk-doodle { display: none; }
 #board-twinkle { width: 100%; height: 100%; z-index: 1; }
 html:not(.holiday) #board-twinkle { display: none; }
+
+/* ======================================================================
+   HOLIDAY CLOSING SCREEN — garland frame over a late-night café, holly
+   plaque, candy-cane receipt and festive buttons
+   ====================================================================== */
+html.holiday .eod-frame { border-image: url('../assets/ui/xmas_eod_frame.png') 196 92 92 92 fill / 172px 82px 82px 82px stretch; background: none; }
+html.holiday .eod-frame::before { content: ''; position: absolute; inset: 104px 18px 18px; border-radius: 6px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 35%, #12080466, #120804b0 75%); }
+html.holiday .eod-plaque { background-image: url('../assets/ui/xmas_eod_plaque.png'); width: 660px; height: 142px; margin-left: -330px; top: -102px; }
+html.holiday .eod-plaque span { color: #4a2410; margin-top: 2px; }
+html.holiday .eod-receipt { background-image: url('../assets/ui/xmas_eod_paper.png'); padding-top: 44px; }
+html.holiday .eod-slot { top: 30px; }
+html.holiday .eod-side { top: 118px; }
+html.holiday #eod-next span { right: 28%; color: #fffbe8; text-shadow: 0 2px 0 #1d4a14, 0 0 2px #1d4a14, 0 4px 8px #0006; }
+html.holiday #eod-next span i { display: none; }
+html.holiday #eod.shown #eod-next { animation-name: nextGlowX; }
+@keyframes nextGlowX { 50% { filter: drop-shadow(0 6px 6px #0008) drop-shadow(0 0 16px #ffd98a99); } }

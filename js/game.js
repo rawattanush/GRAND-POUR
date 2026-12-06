@@ -917,6 +917,10 @@ const Game = {
       `<div class="v-row"><div class="v-face">${Art.customer(k, 'happy', (CUSTOMERS[k].variants || ['f'])[0])}</div><span>${CUSTOMERS[k].name}</span><b>×${n}</b></div>`).join('')
       : '<p>No one today… maybe check your prices?</p>'}</div>`;
     $('#eod-next-label').innerHTML = `Open Day ${s.day + 1} <i>✷</i>`;
+    const xm = Holiday.on ? 'xmas_' : '';
+    $('#eod-shop img').src = `assets/ui/${xm}btn_eod_shop.png`;
+    $('#eod-report img').src = `assets/ui/${xm}btn_eod_report.png`;
+    $('#eod-next img').src = `assets/ui/${xm}btn_eod_next.png`;
     $('#eod-next').onclick = () => this.nextDay();
     $('#eod-shop').onclick = () => { Sound.play('click'); $('#eod').classList.add('hidden'); this.openShop('inventory', true); };
     $('#eod-report').onclick = () => { Sound.play('click'); $('#eod').classList.add('hidden'); this.openShop('stats', true); };

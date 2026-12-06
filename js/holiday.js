@@ -141,9 +141,16 @@ const Holiday = {
 
   // after dark, nobody says bonjour
   evening(text) { return this.on && this.n > .5 ? text.replace(/\bBonjour\b/g, 'Bonsoir').replace(/\bmorning\b/g, 'evening') : text; },
+  // this customer's own holiday line for the moment (greet, wait, happy, wrong, grumble, refuse), or null to use the year-round one
+  lines(type, kind) {
+    const bank = this.on && HOLIDAY_CUSTOMER_LINES[type]; let pool = bank && bank[kind];
+    if (!pool || Math.random() > .85) return null;
+    if (kind === 'greet') pool = pool.filter(l => !(this.n > .5 && /^Bonjour/.test(l)) && !(this.n < .3 && /^Bonsoir/.test(l)));
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+  },
   // a holiday line now and then, instead of the usual greeting
   line(type) {
-    if (!this.on || Math.random() > .35 + .4 * Math.max(0, this.n)) return null;
+    if (!this.on || Math.random() > .08 + .12 * Math.max(0, this.n)) return null;
     return HOLIDAY_LINES[Math.floor(Math.random() * HOLIDAY_LINES.length)];
   },
 };
@@ -201,3 +208,167 @@ class Snow {
     ctx.globalAlpha = 1;
   }
 }
+
+// per-type lines for the holiday season (greetings that open with Bonjour/Bonsoir only at that time of day)
+const HOLIDAY_CUSTOMER_LINES = {
+ "student": {
+  "greet": [
+   "Bonjour! Winter exams are brutal—pour me something warm and festive before I freeze, s'il vous plaît.",
+   "Bonsoir! Cramming late for finals—that fireplace and a holiday special are the only things keeping me alive.",
+   "Coucou! Love the garland by the window—same corner seat, and something cozy to thaw my hands!"
+  ],
+  "wait": [
+   "Ah, désolé, my winter seminar starts in ten minutes and the snow slowed the metro...",
+   "Still brewing? No rush, just... trying not to miss my last lecture before break."
+  ],
+  "happy": [
+   "Magnifique! Like a warm hug in a mug. Joyeux Noël and merci!",
+   "C'est trop bon! Officially ready to survive finals week now."
+  ],
+  "wrong": [
+   "Oof, pas tout à fait... I'm freezing and broke, so I'll still drink it, dommage."
+  ],
+  "grumble": [
+   "Whoa, holiday surcharge? Mon portefeuille is crying—between gifts and rent, this hurts, s'il vous plaît!",
+   "Aïe, a bit steep for a student's December budget—make it extra warm, merci!",
+   "Ouch, my Christmas gift fund just took a hit... okay, fine, just one."
+  ],
+  "refuse": [
+   "C'est trop cher! On a student allowance during the holidays? No way, désolé.",
+   "Whoa—at these prices I'm making hot water at the dorm. Joyeux Noël anyway, au revoir!"
+  ]
+ },
+ "office": {
+  "greet": [
+   "Bonjour! Year-end deadlines don't take a holiday—make it crisp and warm, s'il vous plaît.",
+   "Bonsoir, bon courage with the evening rush! Need a quick pick-me-up before late-night gift shopping.",
+   "Bonjour. No small talk needed today—just pure holiday precision in a cup."
+  ],
+  "wait": [
+   "Excusez-moi, I'm a little pressed for time—un peu pressé, it's freezing out there!",
+   "Checking my watch here... the December crowd at the metro won't wait for me."
+  ],
+  "happy": [
+   "Parfait! Fast, warm, and spot-on. Joyeuses fêtes, à demain!",
+   "Très bien! You just saved my December schedule. Merci beaucoup."
+  ],
+  "wrong": [
+   "Non, non... that's not what I ordered. Really slowing down my evening."
+  ],
+  "grumble": [
+   "Holiday prices kicked in overnight, eh? It better be fast at this rate.",
+   "Un peu cher for a quick winter stop, but it's too cold to walk elsewhere.",
+   "December inflation hit the boulevard? Fine, ring it up."
+  ],
+  "refuse": [
+   "Non merci—I'm not paying luxury gala prices for a commuter cup.",
+   "Way overpriced for a quick stop. I'll grab one near the office instead."
+  ]
+ },
+ "retiree": {
+  "greet": [
+   "Bonjour, mon ami! That little stove by the door makes this the warmest spot in Paris.",
+   "Bonsoir! Watching the snow fall outside with a proper winter cup—take your time and do it right.",
+   "Salut! Let's see if you've kept the old master's Noël magic alive."
+  ],
+  "wait": [
+   "Hmm, even a patient soul wonders if the milk's gone cold in this winter chill...",
+   "Take care not to let the foam settle too long, eh?"
+  ],
+  "happy": [
+   "Ah, délicieux! Just like Christmases in the old days—maybe even better. Joyeux Noël!",
+   "Merveilleux. You have real respect for the craft, merci."
+  ],
+  "wrong": [
+   "Dommage... the old owner would have started this one over for the holidays."
+  ],
+  "grumble": [
+   "Mon Dieu, Christmas prices aren't what they used to be! Still, a warm cup on a snowy night is worth it.",
+   "A little pricey tonight, mon ami—don't forget your loyal regulars during the holidays!",
+   "Hmph, Champs-Élysées holiday rates on a quiet side street... all right, pour me one."
+  ],
+  "refuse": [
+   "Sacré bleu! The old owner never raised prices for Noël. Dommage...",
+   "At that price, I'll brew my own by the radiator at home. Joyeux Noël, à plus tard."
+  ]
+ },
+ "tourist": {
+  "greet": [
+   "Joyeux Noël! Did I say that right? Your fairy lights drew us right in from the snow!",
+   "Bonsoir! Can I get one of your Christmas specials—something super Parisian?",
+   "Salut! Walking around Montmartre in the cold all evening—we need something warm and festive!"
+  ],
+  "wait": [
+   "Uh, pardon? Just making sure our holiday order didn't get lost!",
+   "We're heading to see the Christmas window displays soon—hope it's almost ready!"
+  ],
+  "happy": [
+   "Incroyable! Best holiday drink of our entire winter trip—merci, merci!",
+   "Ooh, c'est super bon! Taking a photo with the tree behind it before I even sip!"
+  ],
+  "wrong": [
+   "Oh... I don't think this is the holiday drink we asked for, désolé..."
+  ],
+  "grumble": [
+   "Ooh, Christmas in Paris really is expensive, huh? Oh well, it's the holidays!",
+   "Wait—let me convert that in my head... okay, pricey, but it's our Christmas trip!",
+   "A bit steep, mais c'est Noël à Paris! One order, please."
+  ],
+  "refuse": [
+   "Whoa, is this a Christmas tourist trap? No thanks, let's check the next street!",
+   "Désolé, that's way over our holiday gift budget—we'll pass!"
+  ]
+ },
+ "critic": {
+  "greet": [
+   "Bonjour. Word around the neighborhood says your winter menu is worth braving the cold for.",
+   "Let's test your seasonal craft—spices and chocolate hide nothing from a trained palate.",
+   "Bonsoir. Warm me up with proper balance. No holiday shortcuts."
+  ],
+  "wait": [
+   "Pacing is part of winter hospitality, you know...",
+   "Hmm. A slow bar lets the frost creep in."
+  ],
+  "happy": [
+   "Formidable. Rich warmth, balanced spice—you've earned a spot in our Christmas dining guide.",
+   "Très impressionnant. Expect a glowing holiday mention in Friday's column."
+  ],
+  "wrong": [
+   "Inacceptable. Sloppy seasonal ratios—festive lights won't cover up poor craft."
+  ],
+  "grumble": [
+   "Bold holiday pricing for your current reputation. Let's see if the cup backs it up.",
+   "Ambitious winter rates... perfection is no longer optional at this price.",
+   "Hmm, charging top-tier festive rates already? You've raised the stakes on yourself."
+  ],
+  "refuse": [
+   "Ridicule. You don't have the stars to justify those holiday prices yet.",
+   "Tinsel over substance—charging fine-dining rates without the craft. Au revoir."
+  ]
+ },
+ "celebrity": {
+  "greet": [
+   "Bonsoir—keep it low-key, s'il vous plaît. Just sneaking away from a holiday gala for the best cup in town.",
+   "Salut, darling. A friend on our winter shoot swore by your holiday specials—don't let me down.",
+   "Coucou! Need something cozy and decadent before my night shoot in the snow."
+  ],
+  "wait": [
+   "Chéri, my driver is double-parked in the snow outside...",
+   "Let's pick up the pace a tiny bit, oui? I'm freezing!"
+  ],
+  "happy": [
+   "Sublime! Worth every bit of the winter hype. Keep the change—Joyeux Noël!",
+   "C'est magnifique! I'm bringing the whole cast here after the wrap party."
+  ],
+  "wrong": [
+   "Quelle déception... definitely not worth braving the cold for."
+  ],
+  "grumble": [
+   "Ooh, holiday boutique pricing? Cute—as long as it's fabulous.",
+   "Pricey, darling, but winter magic never comes cheap. Go ahead."
+  ],
+  "refuse": [
+   "Chéri, even on a holiday shopping spree I know when I'm being overcharged. Pass."
+  ]
+ }
+};
