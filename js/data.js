@@ -104,6 +104,9 @@ const SHOP_UPGRADES = {
   bench:   { name: 'Window Bar Stools', cost: 200, desc: 'More seats at the window bar: people waiting in line lose patience 35% slower.' },
 };
 
+// one serving of each ingredient, sold singly at a 50% mark-up when the shelves are bare and a full pack is out of reach
+const SINGLE = { beans: 18, water: 300, milk: 150, vanilla: 30, caramel: 30, chocolate: 30, gingerbread: 30, cup: 1, icedcup: 1 };
+const singlePrice = k => Math.max(0.1, Math.ceil(INGREDIENTS[k].cost / INGREDIENTS[k].pack * SINGLE[k] * 1.5 * 20) / 20);
 const DAY_LENGTH = 150;   // seconds the shop is open each day
 const RENT = 15;          // paid at end of each day
 

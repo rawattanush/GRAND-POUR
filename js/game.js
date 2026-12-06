@@ -213,7 +213,10 @@ const Game = {
     $('#j-prev').onclick = () => this.turnPage(-1);
     $('#j-next').onclick = () => this.turnPage(1);
     $('#journal').onclick = e => { if (e.target.id === 'journal') this.closeJournal(); };
+    addEventListener('pointerdown', () => this.touch(), true);
     addEventListener('keydown', e => {
+      this.touch();
+      if (!$('#notice').classList.contains('hidden')) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#notice-btn').click(); } return; }
       const inJournal = !$('#journal').classList.contains('hidden');
       const inEod = !$('#eod').classList.contains('hidden');
       if (inEod) { if (e.key === 'Enter') { e.preventDefault(); this.nextDay(); } return; }
@@ -257,7 +260,7 @@ const Game = {
   // ---------------- LOOP ----------------
   loop(t) {
     const dt = Math.min(0.1, (t - this.last) / 1000); this.last = t;
-    const frozen = this.paused || !$('#modal').classList.contains('hidden') || !$('#title-screen').classList.contains('hidden') || !$('#journal').classList.contains('hidden');
+    const frozen = this.paused || !$('#notice').classList.contains('hidden') || !$('#modal').classList.contains('hidden') || !$('#title-screen').classList.contains('hidden') || !$('#journal').classList.contains('hidden');
     if (!frozen && this.s) this.tick(dt);
     if (this.tut) this.tutUpdate();
     requestAnimationFrame(tt => this.loop(tt));
@@ -273,6 +276,8 @@ const Game = {
       if (s.dayTime >= DAY_LENGTH) { s.open = false; this.toast('Closing time! Finish serving your queue.'); this.renderSign(); }
       s.spawnIn -= dt;
       if (s.spawnIn <= 0) { this.spawnCustomer(); s.spawnIn = this.spawnDelay(); }
+      this.rescueIn = (this.rescueIn ?? 2) - dt;
+      if (this.rescueIn <= 0) { this.rescueIn = 2; this.rescue(); }
     } else if (!s.queue.length && !this.summaryShown) {
       this.endDay();
     }
@@ -341,7 +346,7 @@ const Game = {
 
   walkout(c) {
     c.mood = 'angry'; c.say = pick(["J'en ai assez! I can't wait any longer.", 'Tant pis. Au revoir.', "Forget it, I'll find another café."]);
-    this.s.stats.walkouts++; this.s.today.walkouts++; this.checkGoal();
+    this.s.stats.walkouts++; this.s.today.walkouts++; this.checkGoal(); this.idleWalkout();
     this.changeRep(c.type === 'critic' ? -0.6 : -0.25);
     Sound.play('fail');
     this.fxIcon(c, 'fx/anger', '💢');
@@ -664,7 +669,8 @@ const Game = {
     c.say = hike && Math.random() < 0.5
       ? pick([`Quoi?! It was ${fmt(c.quoted)} a minute ago!`, `Why the sudden hike? The board said ${fmt(c.quoted)}!`])
       : lineFor(c.type, 'refuse');
-    this.s.stats.walkouts++; this.s.today.walkouts++; this.checkGoal();
+    this.s.stats.walkouts++; this.s.today.walkouts++; this.checkGoal(); this.idleWalkout();
+    this.s.today.priceWalkouts = (this.s.today.priceWalkouts || 0) + 1;
     this.changeRep(c.type === 'critic' ? -0.5 : hike ? -0.2 : -0.1);
     Sound.play('fail'); this.fxIcon(c, 'fx/anger', '💢');
     this.leave(c, 2200);
@@ -696,6 +702,48 @@ const Game = {
     s.today.earned += price; s.today.tips += tip;
   },
   spend(n) { this.s.money -= n; this.s.today.spent += n; this.renderHUD(); },
+
+  // ---------------- NO DEAD ENDS ----------------
+  // rent is waived on a day with no sales, and never takes more than half of what's in the till
+  rentDue() {
+    if (!this.s.today.served) return 0;
+    return Math.min(RENT, Math.max(0, Math.floor(this.s.money * 50) / 100));
+  },
+  // three walkouts in a row with no click or key in between: the player has stepped away, so stop the clock
+  touch() { this.idleWalks = 0; },
+  idleWalkout() {
+    if (this.tut) return;
+    this.idleWalks = (this.idleWalks || 0) + 1;
+    if (this.idleWalks < 3 || !$('#notice').classList.contains('hidden')) return;
+    this.save(true);
+    this.notice('Café paused', `<p>Are you still there? Three customers left without being served, so the clock has stopped.</p><p>Nothing is charged while you're away.</p>`,
+      "I'm back", () => { this.idleWalks = 0; });
+  },
+  notice(title, body, btn, then) {
+    $('#notice-title').textContent = title; $('#notice-body').innerHTML = body; $('#notice-btn').textContent = btn;
+    $('#notice-btn').onclick = () => { Sound.play('click'); $('#notice').classList.add('hidden'); Sound.applyMusic(this.paused); then && then(); };
+    $('#notice').classList.remove('hidden'); Sound.applyMusic(true); Sound.play('page', .7);
+  },
+  // can the shop make at least an espresso with what's on the shelves and the counter?
+  canBrew() {
+    const i = this.s.inv, p = this.s.prep;
+    return (i.cup >= 1 || i.icedcup >= 1) && (p.shot > 0 || ((p.ground > 0 || i.beans >= STATIONS.grinder.inputs.beans) && i.water >= STATIONS.espresso.inputs.water));
+  },
+  // bare shelves and not enough cash to buy even single servings: the bakery next door sends a starter crate (once a day)
+  rescue() {
+    const s = this.s; if (!s || this.tut || s.today.rescued || this.canBrew()) return false;
+    const crate = { cup: 5, beans: 90, water: 1000 };
+    const short = k => k === 'cup' ? (s.inv.cup < 1 && s.inv.icedcup < 1) : k === 'beans' ? (s.prep.shot <= 0 && s.prep.ground <= 0 && s.inv.beans < SINGLE.beans) : s.inv.water < STATIONS.espresso.inputs.water;
+    const cost = Object.keys(crate).filter(short).reduce((a, k) => a + singlePrice(k), 0);
+    if (s.money >= cost) return false;                           // they can still buy their way out
+    for (const [k, n] of Object.entries(crate)) if (short(k)) s.inv[k] = Math.max(s.inv[k], n);
+    if (s.money < 0) s.money = 0;
+    s.today.rescued = true; s.stats.rescues = (s.stats.rescues || 0) + 1;
+    this.renderAll(); this.save(true);
+    this.notice('A crate from next door', `<p>Madame Laurent from the boulangerie saw your shelves were bare and left a starter crate on the step:</p>
+      <p class="crate">5 cups · 90g of beans · a litre of water</p><p>Enough for a few espressos. Bonne chance!</p>`, 'Merci, madame!');
+    return true;
+  },
   // take stock off the shelf, and note what it cost (for the closing receipt)
   useStock(k, amt) {
     this.s.inv[k] -= amt;
@@ -869,10 +917,13 @@ const Game = {
   endDay() {
     this.summaryShown = true;
     const s = this.s, t = s.today;
-    if (s.rentPaidDay !== s.day) { s.money -= RENT; s.stats.days++; s.rentPaidDay = s.day; }
+    if (s.rentPaidDay !== s.day) {
+      t.rent = this.rentDue(); t.rentNote = !t.served ? 'waived' : t.rent < RENT ? 'capped' : '';
+      s.money -= t.rent; s.stats.days++; s.rentPaidDay = s.day;
+    }
     this.checkGoal(true);
     Sound.play('dayend'); this.renderHUD();
-    const net = t.earned + t.tips + (t.bonus || 0) - t.spent - RENT;
+    const net = t.earned + t.tips + (t.bonus || 0) - t.spent - (t.rent ?? RENT);
     return this.showClosing(net);
   },
 
@@ -890,7 +941,7 @@ const Game = {
       <div class="r-stamp ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? 'PROFIT' : 'LOSS'}</div>
       ${line('Drinks served', t.served)}${line('Walked out', t.walkouts, t.walkouts ? 'neg' : '')}<hr>
       ${line('Sales', '+' + fmt(t.earned), 'pos')}${line('Tips', '+' + fmt(t.tips), 'pos')}
-      ${t.bonus ? line("Daily goal bonus", '+' + fmt(t.bonus), 'pos') : ''}${line('Supplies & upgrades', '-' + fmt(t.spent), 'neg')}${line('Rent', '-' + fmt(RENT), 'neg')}<hr>
+      ${t.bonus ? line("Daily goal bonus", '+' + fmt(t.bonus), 'pos') : ''}${line('Supplies & upgrades', '-' + fmt(t.spent), 'neg')}${line({ waived: 'Rent · waived, no sales', capped: 'Rent · capped at half the till' }[t.rentNote] || 'Rent', t.rentNote === 'waived' ? fmt(0) : '-' + fmt(t.rent ?? RENT), t.rentNote === 'waived' ? '' : 'neg')}<hr>
       ${stock.length ? `<div class="r-sec">Stock used <small>(from the shelves)</small></div>${stock.map(([k, n]) => line(n, '-' + fmt(cogs[k]), 'sub')).join('')}
         ${line('Profit on drinks sold', fmt(t.earned - used), 'sub strong')}<hr>` : ''}
       ${line('Net today', `<span data-count="${net.toFixed(2)}">${fmt(0)}</span>`, 'total ' + (net >= 0 ? 'pos' : 'neg'))}
@@ -909,8 +960,12 @@ const Game = {
     for (const k of t.newFaces || []) hi.push(['new', `First visit: ${CUSTOMERS[k].name.toLowerCase()}`]);
     const dr = s.rep - (t.repStart ?? s.rep);
     if (Math.abs(dr) >= 0.05) hi.push([dr > 0 ? 'up' : 'down', `Stars ${dr > 0 ? 'up' : 'down'} ${Math.abs(dr).toFixed(1)} → ${s.rep.toFixed(1)}`]);
+    if (t.rentNote === 'waived') hi.push(['quiet', 'Shop closed — no operating charges']);
+    if (t.rescued) hi.push(['new', 'The boulangerie sent a starter crate']);
     if (!hi.length) hi.push(['quiet', 'A quiet day. Tomorrow is another one.']);
-    $('#eod-left').innerHTML = `<div class="note"><i class="tape"></i><h4>Today's highlights</h4><ul>${hi.map(([e, h]) => `<li><i class="hl ${e}"></i>${h}</li>`).join('')}</ul></div>`;
+    const pricey = (t.priceWalkouts || 0) >= 2 && t.priceWalkouts >= t.served;
+    $('#eod-left').innerHTML = `<div class="note"><i class="tape"></i><h4>Today's highlights</h4><ul>${hi.map(([e, h]) => `<li><i class="hl ${e}"></i>${h}</li>`).join('')}</ul></div>`
+      + (pricey ? `<div class="note warn-slip"><i class="tape"></i><b>Customers are walking out — prices are too high!</b><span>${t.priceWalkouts} left over the price today. Lower them in Shop → Menu.</span></div>` : '');
     // visitors
     const ty = Object.entries(t.types || {}).sort((a, b) => b[1] - a[1]);
     $('#eod-right').innerHTML = `<div class="note visitors"><i class="tape"></i><h4>Who stopped by</h4>${ty.length ? ty.map(([k, n]) =>
@@ -922,7 +977,7 @@ const Game = {
     $('#eod-report img').src = `assets/ui/${xm}btn_eod_report.png`;
     $('#eod-next img').src = `assets/ui/${xm}btn_eod_next.png`;
     $('#eod-next').onclick = () => this.nextDay();
-    $('#eod-shop').onclick = () => { Sound.play('click'); $('#eod').classList.add('hidden'); this.openShop('inventory', true); };
+    $('#eod-shop').onclick = () => { Sound.play('click'); $('#eod').classList.add('hidden'); this.openShop(pricey ? 'menu' : 'inventory', true); };
     $('#eod-report').onclick = () => { Sound.play('click'); $('#eod').classList.add('hidden'); this.openShop('stats', true); };
     const eod = $('#eod'); eod.classList.remove('hidden', 'shown'); void eod.offsetWidth; eod.classList.add('shown');
     Sound.applyMusic(true);
@@ -944,10 +999,11 @@ const Game = {
     s.day++; s.dayTime = 0; s.open = true; s.spawnIn = 2;
     s.today = { served: 0, earned: 0, tips: 0, walkouts: 0, spent: 0, perfect: 0, bonus: 0, cogs: {}, types: {}, drinks: {}, newFaces: [], repStart: s.rep };
     s.goal = this.newGoal(); this.renderGoal(true);
-    this.summaryShown = false; this.modalLocked = false;
+    this.summaryShown = false; this.modalLocked = false; this.idleWalks = 0;
     this.closeModal();
     this.toast(`Day ${s.day} — doors are open!`, 'good');
     this.renderAll(); this.save(true);
+    this.rescue();
   },
 
   // ---------------- RENDER ----------------
@@ -1158,6 +1214,7 @@ const Game = {
         <div class="i-price">${fmt(i.cost)} / ${i.pack}${i.unit}</div>
         <div class="i-stock ${low ? 'low' : ''}">Stock: ${this.s.inv[k]}${i.unit}${low ? ' — low!' : ''}</div>
         <div class="i-buy"><button class="btn small" data-buy="${k}" data-n="1">+1 pack</button><button class="btn small" data-buy="${k}" data-n="5">+5 (${fmt(i.cost * 5)})</button></div>
+        ${SINGLE[k] ? `<button class="i-single" data-single="${k}" title="Emergency top-up: one serving at a mark-up">just one: ${SINGLE[k]}${i.unit === 'pcs' ? (SINGLE[k] > 1 ? ' cups' : ' cup') : i.unit} · ${fmt(singlePrice(k))}</button>` : ''}
       </div>`;
     }).join('')}</div>`;
   },
@@ -1166,6 +1223,12 @@ const Game = {
       const k = b.dataset.buy, n = +b.dataset.n, i = INGREDIENTS[k], cost = i.cost * n;
       if (this.s.money < cost) return this.toast('Not enough money.', 'bad');
       this.spend(cost); this.s.inv[k] += i.pack * n; Sound.play('cash');
+      this.refreshShop();
+    });
+    $$('[data-single]').forEach(b => b.onclick = () => {
+      const k = b.dataset.single, cost = singlePrice(k);
+      if (this.s.money < cost) return this.toast('Not enough money.', 'bad');
+      this.spend(cost); this.s.inv[k] += SINGLE[k]; Sound.play('cash');
       this.refreshShop();
     });
   },

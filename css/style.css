@@ -1190,3 +1190,23 @@ html.holiday #eod.shown #eod-next { animation-name: nextGlowX; }
 
 /* the chalkboard sign stands outside on the pavement: seen through the door glass, it darkens with the street at night */
 #decor-sign { filter: drop-shadow(0 2px 2px #0004) saturate(.9) brightness(calc(.96 - .5 * var(--night, 0))); animation: none; clip-path: inset(0 0 12px 0); }
+
+/* ======================================================================
+   NO DEAD ENDS — the pinned notice (AFK pause, rescue crate), the price
+   warning slip on the closing screen, emergency single servings
+   ====================================================================== */
+#notice { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; background: #1a0f08a8; backdrop-filter: blur(3px) saturate(.85); animation: fadeIn .35s ease-out; }
+#notice .notice-note { width: 470px; padding: 34px 34px 26px; text-align: center; transform: rotate(-1.5deg); animation: noteIn .5s cubic-bezier(.2, 1.3, .4, 1); }
+#notice h4 { font-size: 30px; margin-bottom: 10px; }
+#notice p { font-size: 23px; line-height: 1.25; margin: 8px 0; }
+#notice p.crate { font: 700 19px var(--font-body); color: #6b4a2a; letter-spacing: .3px; }
+#notice .btn { margin-top: 14px; font-size: 20px; padding: 10px 26px; }
+.note.warn-slip { margin-top: 22px; padding: 22px 20px 16px; background: linear-gradient(#f7d9cf, #efc2b4); transform: rotate(1.5deg); text-align: center; }
+.note.warn-slip b { display: block; font: 800 21px/1.2 var(--font-head); color: #8e2418; }
+.note.warn-slip span { display: block; margin-top: 6px; font-size: 19px; color: #5a2a20; }
+#eod.shown .warn-slip { animation: warnShake .5s ease-in-out 2.4s both; }
+@keyframes warnShake { 0%, 100% { transform: rotate(1.5deg); } 25% { transform: rotate(-1.5deg) scale(1.04); } 60% { transform: rotate(3deg); } }
+.price-ctl b.high { color: #a8321f; animation: highPulse 1.2s ease-in-out infinite; }
+@keyframes highPulse { 50% { text-shadow: 0 0 10px #ff6a4a99; transform: scale(1.08); } }
+.inv-card .i-single { display: block; margin: 6px auto 0; padding: 2px 8px; border: 0; background: none; cursor: pointer; font: 600 13px var(--font-body); color: #7a5a3c; text-decoration: underline dotted; }
+.inv-card .i-single:hover { color: #3a1f10; }
