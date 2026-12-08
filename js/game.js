@@ -220,7 +220,8 @@ const Game = {
       const inJournal = !$('#journal').classList.contains('hidden');
       const inEod = !$('#eod').classList.contains('hidden');
       if (inEod) { if (e.key === 'Enter') { e.preventDefault(); this.nextDay(); } return; }
-      if (this.tut && e.key === 'Enter' && !$('#tut-next').classList.contains('hidden')) { e.preventDefault(); return this.tutNext(); }
+      if (this.tut && (e.key === 'Enter' || e.key === 'ArrowRight') && !$('#tut-next').classList.contains('hidden')) { e.preventDefault(); return this.tutNext(); }
+      if (this.tut && e.key === 'ArrowLeft' && !$('#tut-back').classList.contains('hidden')) { e.preventDefault(); return this.tutBack(); }
       const playing = this.s && $('#modal').classList.contains('hidden') && !inJournal && $('#title-screen').classList.contains('hidden');
       if (e.key === 'f' || e.key === 'F') return this.toggleFullscreen();
       if (e.key === 'm' || e.key === 'M') return $('#btn-sound').click();
@@ -765,38 +766,78 @@ const Game = {
     }
     this.tut = { i: 0 };
     $('#tut-next').onclick = () => { Sound.play('click'); this.tutNext(); };
+    $('#tut-back').onclick = () => { Sound.play('click'); this.tutBack(); };
     $('#tut-skip').onclick = () => { Sound.play('click'); this.endTutorial(true); };
     this.renderCustomers(); this.renderAll();
     $('#tut').classList.remove('hidden');
     this.tutShow(true);
   },
+  // The guided tour: look around (every part of the screen), make a first espresso by hand, then a few things worth knowing.
+  // Reading steps wait for Next (or Back); action steps move on by themselves when done() passes.
   tutSteps() {
     const s = this.s, j = this.jobs, cup = s.cup;
     const ground = s.prep.ground > 0 || (j.grinder && j.grinder.queue > 0);
     const shot = s.prep.shot > 0 || (j.espresso && j.espresso.queue > 0);
     const grinding = j.grinder && j.grinder.queue > 0;
     const pulling = j.espresso && j.espresso.queue > 0;
+    const dirty = cup.type && (cup.type !== 'cup' || cup.contents.some(x => x !== 'shot'));
+    const front = () => { const c = this.front(); return c && $(`#chud-${c.id}`); };
+    const goal = s.goal ? this.goalText(s.goal) : '';
+    const LOOK = 'Look around', MAKE = 'Your first drink', KNOW = 'Good to know';
     return [
-      { read: true, target: () => { const c = this.front(); return c && $(`#chud-${c.id}`); }, title: 'Your first customer',
-        text: "Their order is in the speech bubble. The bar underneath is their patience: when it runs out they leave. It's paused while you learn." },
-      { read: true, target: '#order-card', title: 'The order ticket',
-        text: 'The ticket shows what goes into the drink and ticks each part off as you add it. An espresso is a mug and one espresso shot.' },
-      { target: cup.type && cup.type !== 'cup' ? '#btn-trash' : '[data-cup="cup"]', title: cup.type && cup.type !== 'cup' ? 'Wrong cup' : 'Grab a mug',
-        text: cup.type && cup.type !== 'cup' ? "That's an iced cup. Tap Toss to throw it away, then take a mug." : 'Tap the mug on the shelf to put it on the counter.',
-        done: () => cup.type === 'cup' },
-      { target: '.rig[data-k="grinder"]', title: 'Grind the beans',
-        text: 'Machines live on the counter. Tap the grinder to turn beans into ground coffee.', done: () => ground || shot || cup.contents.includes('shot') },
-      { target: '.rig[data-k="espresso"]', title: grinding ? 'Grinding…' : 'Pull a shot',
-        text: grinding ? 'Wait for the ding, then tap the espresso machine. It needs the ground coffee.' : 'Tap the espresso machine to pull a shot.',
+      // ---- look around ----
+      { read: true, phase: LOOK, title: 'Bienvenue à The Grand Pour!',
+        text: "This is your café. Before your first customer is served, let's look around. Read each note, then tap Next. Nothing moves until we're done, and you can skip at any time." },
+      { read: true, phase: LOOK, target: () => $('#hud-money').parentElement, title: 'Your till',
+        text: 'This is your money. Every drink you sell adds to it, and you spend it on stock, new machines and upgrades. A little rent, up to $15, is paid at the end of each day.' },
+      { read: true, phase: LOOK, target: '#hud-rep', title: 'Your stars',
+        text: 'Your reputation. Quick, correct drinks earn stars; wrong drinks and people walking out lose them. More stars bring more customers, and special guests like the food critic.' },
+      { read: true, phase: LOOK, target: () => $('#hud-served').parentElement, title: 'Drinks served',
+        text: "How many drinks you've served today. It starts again from zero each morning." },
+      { read: true, phase: LOOK, target: '.hud-right .clock', title: 'The clock',
+        text: "Which day it is and how long the café stays open. A day lasts two and a half minutes. When time runs out, nobody new comes in and you finish serving whoever's in line." },
+      { read: true, phase: LOOK, target: '#goal-board', title: "Today's goal",
+        text: `Each morning the chalkboard sets a goal. Meet it before closing for a cash bonus.${goal ? ` Today: ${goal.charAt(0).toLowerCase() + goal.slice(1)}.` : ''}` },
+      { read: true, phase: LOOK, target: '#open-sign', title: 'The door sign',
+        text: 'OPEN means customers can come in. At closing time it flips to CLOSED.' },
+      { read: true, phase: LOOK, target: front, title: 'Your first customer',
+        text: "Customers say what they'd like in a speech bubble. The bar underneath is their patience: when it runs out, they leave. It's paused while you learn." },
+      { read: true, phase: LOOK, target: '#rigs .st-art', title: 'The machines',
+        text: 'Each machine on the counter makes one part of a drink: the grinder grinds beans, the espresso machine pulls shots, the kettle heats water. Machines with a price tag are locked: tap one to buy it when you can afford it.' },
+      { read: true, phase: LOOK, target: '#addgrid', title: 'The shelf',
+        text: 'Cups on the left, then everything your machines have made, then cold milk and syrups. The number above each is how many you have. Tap something here to put it in the cup.' },
+      { read: true, phase: LOOK, target: '#order-card', title: 'The order ticket',
+        text: 'The ticket lists what goes into the drink and ticks each part off as you add it. This customer wants an espresso: a mug and one espresso shot.' },
+      { read: true, phase: LOOK, target: '.serve-side', title: 'Serve and Toss',
+        text: 'Ring Serve to hand the drink over (Space on a keyboard). Made a mistake? Toss throws the cup away (X). A wrong drink upsets the customer, so toss it instead.' },
+      { read: true, phase: LOOK, target: ['#btn-shop', '#btn-recipes'], title: 'Shop and Recipes',
+        text: 'Shop is where you restock, set your prices and buy machines and upgrades. The Recipe Book lists every drink and what goes in it.' },
+      { read: true, phase: LOOK, target: ['#btn-sound', '#btn-pause', '#btn-full'], title: 'Sound, Pause, Full screen',
+        text: 'Sound switches between music, effects only and silence (M). Pause stops the clock (P). Full fills the whole screen (F).' },
+      // ---- the first drink, by hand ----
+      { read: true, phase: MAKE, target: front, title: "Now it's your turn",
+        text: "Let's make that espresso together. I'll point at each thing to tap, and the next step appears by itself once you've done it." },
+      { phase: MAKE, target: dirty ? '#btn-trash' : '[data-cup="cup"]', title: dirty ? 'Start with a clean mug' : 'Grab a mug',
+        text: dirty ? "That cup isn't right for an espresso. Tap Toss to throw it away, then take a mug." : 'Tap the mug on the shelf. It goes onto the counter, ready to fill.',
+        done: () => cup.type === 'cup' && !dirty },
+      { phase: MAKE, target: '.rig[data-k="grinder"]', title: 'Grind the beans',
+        text: 'Tap the grinder. It turns coffee beans into ground coffee in a few seconds.', done: () => ground || shot || cup.contents.includes('shot') },
+      { phase: MAKE, target: '.rig[data-k="espresso"]', title: grinding ? 'Grinding…' : 'Pull a shot',
+        text: grinding ? 'Listen for the ding. Then tap the espresso machine: it uses the ground coffee to pull a shot.' : 'Tap the espresso machine to pull a shot.',
         done: () => shot || cup.contents.includes('shot') },
-      { target: '[data-prep="shot"]', title: pulling && !s.prep.shot ? 'Pulling the shot…' : 'Pour it in',
-        text: pulling && !s.prep.shot ? 'Finished drinks wait on the shelf below. When the shot appears, tap it to pour it into the mug.' : 'Tap the espresso shot on the shelf to pour it into the mug.',
+      { phase: MAKE, target: '[data-prep="shot"]', title: pulling && !s.prep.shot ? 'Pulling the shot…' : 'Pour it in',
+        text: pulling && !s.prep.shot ? 'Finished parts wait on the shelf. When the shot appears here, tap it to pour it into the mug.' : 'Tap the espresso shot on the shelf to pour it into the mug. Watch the ticket tick it off.',
         done: () => cup.contents.includes('shot') },
-      { target: '#btn-serve', title: 'Ring the bell', text: "That's an espresso! Tap Serve to hand it over. On a keyboard, Space does the same.", done: () => s.today.served > 0 },
-      { read: true, target: '#goal-board', title: 'Parfait! One more thing',
-        text: "Each day the chalkboard sets a goal. Meet it before closing for a cash bonus. When the day ends, you'll get the receipt for the day." },
-      { read: true, target: '.hud-right', title: 'Your tools', last: true,
-        text: 'Shop: restock, set prices, buy new machines. Recipes: every drink and what goes in it. You can replay this from Shop › Stats.' },
+      { phase: MAKE, target: '#btn-serve', title: 'Ring the bell', text: "That's an espresso! Tap Serve to hand it over.", done: () => s.today.served > 0 },
+      // ---- good to know ----
+      { read: true, phase: KNOW, target: () => $('#hud-money').parentElement, title: 'Parfait! You got paid',
+        text: 'The price went into your till, sometimes with a tip on top. The quicker you serve, the more stars and the bigger the tips.' },
+      { read: true, phase: KNOW, target: '#btn-shop', title: 'Prices',
+        text: 'In Shop › Menu & Prices you choose what each drink costs. A little over the fair price and customers grumble but pay; too much and they walk out.' },
+      { read: true, phase: KNOW, target: '.hud-right .clock', title: 'Closing time',
+        text: "When the day ends you'll get a receipt: sales, tips, stock used and rent. From there you can restock, buy upgrades and open the next day." },
+      { read: true, phase: KNOW, title: 'Follow the glow', last: true,
+        text: 'From now on, whatever glows (a machine or something on the shelf) is what the current order still needs. You can replay this tour from Shop › Stats. Bonne chance!' },
     ];
   },
   tutNext() {
@@ -805,15 +846,23 @@ const Game = {
     if (steps[t.i] && steps[t.i].last) return this.endTutorial(false);
     t.i++; this.tutShow(true);
   },
+  tutBack() {
+    const t = this.tut; if (!t) return;
+    const steps = this.tutSteps();
+    if (t.i > 0 && steps[t.i - 1].read) { t.i--; this.tutShow(true); }
+  },
   tutShow(flash) {
-    const t = this.tut, st = this.tutSteps()[t.i]; if (!st) return this.endTutorial(false);
+    const t = this.tut, steps = this.tutSteps(), st = steps[t.i]; if (!st) return this.endTutorial(false);
     const key = t.i + st.title + st.text;
     if (t.key !== key) {
       t.key = key;
-      $('#tut-step').textContent = `${t.i + 1} / ${this.tutSteps().length}`;
+      $('#tut-step').textContent = `${st.phase} · ${t.i + 1} of ${steps.length}`;
       $('#tut-title').textContent = st.title; $('#tut-text').textContent = st.text;
       $('#tut-next').classList.toggle('hidden', !st.read);
-      $('#tut-next').textContent = st.last ? "Open the café!" : 'Got it';
+      $('#tut-next').textContent = st.last ? 'Open the café!' : 'Next';
+      $('#tut-back').classList.toggle('hidden', !(st.read && t.i > 0 && steps[t.i - 1].read));
+      $('#tut-bar').style.width = `${((t.i + 1) / steps.length) * 100}%`;
+      $('#tut').classList.toggle('doing', !st.read);
       const card = $('#tut .tut-card'); card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
     }
     this.tutUpdate();
@@ -826,21 +875,36 @@ const Game = {
     $('#tut').classList.toggle('away', blocked);
     if (st.done && st.done()) { t.i++; Sound.play('ding', .5, 1.3); return this.tutShow(true); }
     // an action undone (the cup tossed): step back to where the game really is
-    if (!st.read && t.i > 2) { for (let k = 2; k < t.i; k++) if (steps[k].done && !steps[k].done()) { t.i = k; return this.tutShow(true); } }
-    if (st.key !== t.key) { const kk = t.i + st.title + st.text; if (kk !== t.key) return this.tutShow(); }
-    const el = typeof st.target === 'function' ? st.target() : $(st.target); if (!el) return;
+    if (!st.read) { const first = steps.findIndex(x => x.done); for (let k = first; k < t.i; k++) if (steps[k].done && !steps[k].done()) { t.i = k; return this.tutShow(true); } }
+    const kk = t.i + st.title + st.text; if (kk !== t.key) return this.tutShow();
     const stage = $('#stage').getBoundingClientRect(), sc = stage.width / 1600;
-    let r = el.getBoundingClientRect();
-    if (r.width < 4 || r.height < 4) {   // the machines are positioned children of a zero-size anchor
-      const kids = [...el.children].map(k => k.getBoundingClientRect()).filter(k => k.width > 0);
-      if (kids.length) r = { left: Math.min(...kids.map(k => k.left)), top: Math.min(...kids.map(k => k.top)), right: Math.max(...kids.map(k => k.right)), bottom: Math.max(...kids.map(k => k.bottom)) };
+    const ring = $('#tut .tut-ring'), card = $('#tut .tut-card'), cw = card.offsetWidth || 340, ch = card.offsetHeight || 170;
+    // no target: dim the whole café and put the note in the middle
+    ring.classList.toggle('none', !st.target);
+    if (!st.target) {
+      ring.style.cssText = 'left:0;top:0;width:1600px;height:900px';
+      card.style.left = (800 - cw / 2) + 'px'; card.style.top = (450 - ch / 2) + 'px';
+      return;
     }
-    const pad = 10, x = (r.left - stage.left) / sc - pad, y = (r.top - stage.top) / sc - pad;
-    const w = (r.right - r.left) / sc + pad * 2, h = (r.bottom - r.top) / sc + pad * 2;
-    const ring = $('#tut .tut-ring');
+    // the target may be one element or several (a row of buttons, every machine): ring them all.
+    // A selector rings every match; a function returns one element.
+    const els = (Array.isArray(st.target) ? st.target : [st.target]).flatMap(q => typeof q === 'function' ? [q()] : $$(q)).filter(Boolean);
+    if (!els.length) return;
+    const rects = els.map(el => {
+      let r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) {   // the machines are positioned children of a zero-size anchor
+        const kids = [...el.querySelectorAll('*')].map(k => k.getBoundingClientRect()).filter(k => k.width > 0 && k.height > 0);
+        if (kids.length) r = { left: Math.min(...kids.map(k => k.left)), top: Math.min(...kids.map(k => k.top)), right: Math.max(...kids.map(k => k.right)), bottom: Math.max(...kids.map(k => k.bottom)) };
+      }
+      return r;
+    });
+    const r = { left: Math.min(...rects.map(q => q.left)), top: Math.min(...rects.map(q => q.top)), right: Math.max(...rects.map(q => q.right)), bottom: Math.max(...rects.map(q => q.bottom)) };
+    const pad = 10;
+    let x = (r.left - stage.left) / sc - pad, y = (r.top - stage.top) / sc - pad;
+    let w = (r.right - r.left) / sc + pad * 2, h = (r.bottom - r.top) / sc + pad * 2;
+    x = Math.max(2, x); y = Math.max(2, y); w = Math.min(1598 - x, w); h = Math.min(898 - y, h);
     ring.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
     // the note sits below the target when there's room, otherwise above, otherwise to the side
-    const card = $('#tut .tut-card'), cw = card.offsetWidth || 340, ch = card.offsetHeight || 170;
     let cx = Math.max(16, Math.min(1600 - cw - 16, x + w / 2 - cw / 2)), cy;
     if (y + h + ch + 26 < 890) cy = y + h + 18;
     else if (y - ch - 26 > 8) cy = y - ch - 18;

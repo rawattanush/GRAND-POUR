@@ -2,6 +2,16 @@
 
 What changed in The Grand Pour, newest first. Dates are when each change shipped to https://grand-pour.vercel.app.
 
+## 8 December 2026 — Guided tour
+
+The first-shift tutorial is now a full guided tour for players who've never played a game like this:
+
+- **Look around:** 14 notes, each spotlighting one part of the screen: the till, stars, drinks served, clock, daily goal, door sign, the customer and their bubble, the machines, the shelf, the order ticket, Serve and Toss, Shop and Recipes, and Sound, Pause and Full screen.
+- **Your first drink:** the espresso made by hand, one tap at a time, with the note following along.
+- **Good to know:** getting paid, setting prices, closing time and following the glow.
+- Next, Back and Skip on every reading note (Enter, ← and → on a keyboard), a step counter with the part's name, and a progress line.
+- Notes stay on screen on phones held sideways.
+
 ## 6 December 2026 — No dead ends
 
 A save can no longer get stuck, whether the player steps away or has a bad run. Details in [Gameplay › No dead ends](docs/GAMEPLAY.md#no-dead-ends).

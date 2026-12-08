@@ -104,7 +104,15 @@ Clicks are wired once in `bind()`, and by delegation for re-rendered lists.
 
 ## The tutorial
 
-`tutSteps()` returns the nine steps, rebuilt from the current state every frame. Reading steps have `read: true` and wait for "Got it". Action steps have a `done()` test. `tutUpdate()` moves on when `done()` passes, and steps back if an earlier action is undone (for example, the cup was tossed). It also places the ring (`.tut-ring`, a big box-shadow that dims everything else) over the target and the note beside it. While it runs, the clock, arrivals and patience are held. The first customer always orders an espresso, since that's the shortest drink.
+The tutorial is a guided tour of 24 steps in three parts, each labelled on the note with a progress line:
+
+1. **Look around** (14 reading steps): a welcome, then the till, stars, drinks served, clock, daily goal, door sign, the first customer and their bubble, the machines, the shelf, the order ticket, Serve and Toss, Shop and Recipes, and Sound, Pause and Full screen.
+2. **Your first drink** (an intro, then 5 action steps): take a mug (or toss a wrong cup first), grind, pull a shot, pour it in, ring Serve.
+3. **Good to know** (4 reading steps): getting paid, prices, closing time, and following the glow.
+
+`tutSteps()` returns the steps, rebuilt from the current state every frame so titles follow what's happening ("Grinding…", "Pulling the shot…"). Reading steps have `read: true` and wait for **Next** (Enter or →); **Back** (←) returns to the previous reading step; **Skip tutorial** ends it at any point. Action steps have a `done()` test. `tutUpdate()` moves on when `done()` passes, and steps back if an earlier action is undone (for example, the cup was tossed).
+
+A step's `target` is a selector (every match is ringed, so `#rigs .st-art` rings all the machines), a function returning one element, or a list of either (the HUD buttons). With no target the whole café dims and the note sits in the middle. The ring (`.tut-ring`, a big box-shadow that dims everything else) is fitted around the targets, and the note goes below them, above, or to the side, whichever fits. While the tour runs, the clock, arrivals and patience are held, and the safety net (AFK pause, starter crate) is off. The first customer always orders an espresso, since that's the shortest drink.
 
 ## Common changes
 

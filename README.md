@@ -10,7 +10,7 @@ A cosy coffee-shop tycoon set on Rue des Tilleuls, Paris. You've taken over a li
 
 ## How to play (60 seconds)
 
-The first time you open a shop, a short tutorial walks you through your first drink. In short:
+The first time you open a shop, a guided tour shows you around: it points at every part of the screen and explains it (Next, Back or Skip at any time), walks you through making your first espresso by hand, then covers getting paid, prices and closing time. The clock waits until you're done. You can replay it from Shop › Stats. In short:
 
 1. **Read the order.** The customer at the counter says what they want in a speech bubble. The bar under it is their patience.
 2. **Take a cup** from the shelf at the bottom (a mug, or an iced cup for cold drinks).
@@ -44,7 +44,8 @@ Not sure what goes in a drink? The **Recipe Book** (top right) lists every one.
 | P     | Pause         |
 | M     | Cycle sound   |
 | F     | Fullscreen    |
-| Enter | Next (tutorial, closing screen) |
+| Enter | Next (tour, closing screen, notes) |
+| ← / → | Back / Next in the tour |
 
 On touch screens everything is tap to play.
 
